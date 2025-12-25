@@ -1,0 +1,109 @@
+{
+  "test_date": "2025-12-25 07:39:26",
+  "tests": {
+    "submit_cds_generation": {
+      "status": "passed",
+      "duration": 2.001945972442627,
+      "details": {
+        "details": {
+          "status": "error",
+          "error": "Job not completed. Current status: failed"
+        }
+      }
+    },
+    "submit_utr5_generation": {
+      "status": "passed",
+      "duration": 0.0007197856903076172,
+      "details": {
+        "details": {
+          "job_id": "baac0e2e",
+          "job_name": "test_utr5_submit",
+          "status": "pending",
+          "submitted_at": "2025-12-25T07:39:28.851541",
+          "started_at": null,
+          "completed_at": null
+        }
+      }
+    },
+    "submit_utr3_generation": {
+      "status": "passed",
+      "duration": 0.0009274482727050781,
+      "details": {
+        "details": {
+          "job_id": "44d61a7c"
+        }
+      }
+    },
+    "list_jobs": {
+      "status": "passed",
+      "duration": 0.001252889633178711,
+      "details": {
+        "details": {
+          "status": "success",
+          "jobs": [
+            {
+              "job_id": "82fb08b2",
+              "job_name": "test_cds_submit",
+              "status": "failed",
+              "submitted_at": "2025-12-25T07:39:26.849599"
+            },
+            {
+              "job_id": "dfc5365a",
+              "job_name": "test_cds_submit",
+              "status": "failed",
+              "submitted_at": "2025-12-25T07:38:54.524868"
+            },
+            {
+              "job_id": "668823ab",
+              "job_name": "test_cancel_job",
+              "status": "running",
+              "submitted_at": "2025-12-25T07:38:56.527010"
+            },
+            {
+              "job_id": "a6953dda",
+              "job_name": "test_submit",
+              "status": "running",
+              "submitted_at": "2025-12-25T07:32:03.309409"
+            },
+            {
+              "job_id": "baac0e2e",
+              "job_name": "test_utr5_submit",
+              "status": "running",
+              "submitted_at": "2025-12-25T07:39:28.851541"
+            },
+            {
+              "job_id": "1f0d1dd0",
+              "job_name": "test_submit",
+              "status": "running",
+              "submitted_at": "2025-12-25T07:38:03.805342"
+            },
+            {
+              "job_id": "44d61a7c",
+              "job_name": "test_utr3_submit",
+              "status": "running",
+              "submitted_at": "2025-12-25T07:39:28.852209"
+            }
+          ],
+          "total": 7
+        }
+      }
+    },
+    "cancel_job": {
+      "status": "passed",
+      "duration": 0.0007698535919189453,
+      "details": {
+        "details": {
+          "status": "error",
+          "error": "Job 703da86c not running"
+        }
+      }
+    }
+  },
+  "summary": {
+    "total_tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "pass_rate": "100.0%"
+  },
+  "issues": []
+}

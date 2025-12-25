@@ -1,0 +1,17 @@
+{
+  "_description": "Configuration for CDS (Coding Sequence) Generation using GEMORNA",
+  "_script": "scripts/cds_generation.py",
+  "_function": "run_cds_generation",
+  "device": "auto",
+  "model_checkpoint": "checkpoints/gemorna_cds.pt",
+  "prot_vocab_path": "vocab/prot_vocab.pkl",
+  "cds_vocab_path": "vocab/cds_vocab.pkl",
+  "max_protein_length": 1000,
+  "output_format": "fasta",
+  "_notes": {
+    "device_options": ["auto", "cuda", "cpu"],
+    "output_format_options": ["fasta"],
+    "typical_protein_length": "20-1000 amino acids",
+    "model_requirements": "Requires GEMORNA CDS generation model checkpoint"
+  }
+}

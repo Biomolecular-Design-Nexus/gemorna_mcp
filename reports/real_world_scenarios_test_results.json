@@ -1,0 +1,315 @@
+{
+  "test_date": "2025-12-25 07:45:55",
+  "scenarios": {
+    "mrna_design_pipeline": {
+      "status": "passed",
+      "duration": 1.7203233242034912,
+      "details": {
+        "details": {
+          "protein_length": 60,
+          "cds_length": 101,
+          "utr5_length": 51,
+          "utr3_length": 107,
+          "total_mrna_length": 259,
+          "translation_efficiency": "High",
+          "mrna_stability": "Medium",
+          "complete_construct": "TACGTTTTGACCTTCGTTCATTTTGAGCGTCGACTGATCGTAGCTAGCTAGATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGATGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTCGGCTAGCTAGCTCGATCGATCGTAGCTAGCTAG"
+        }
+      }
+    },
+    "vaccine_optimization": {
+      "status": "passed",
+      "duration": 0.003634929656982422,
+      "details": {
+        "details": {
+          "num_antigens": 3,
+          "constructs": [
+            {
+              "name": "Antigen1",
+              "protein_seq": "MFVFLVLLPLVSSQCV",
+              "cds": "ATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGA",
+              "utr5": "TACGTTTTGACCTTCGTTCATTTTG",
+              "utr3": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+              "complete_construct": "TACGTTTTGACCTTCGTTCATTTTGATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGATGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+              "lengths": {
+                "protein": 16,
+                "cds": 101,
+                "utr5": 25,
+                "utr3": 74,
+                "total": 200
+              }
+            },
+            {
+              "name": "Antigen2",
+              "protein_seq": "MVSKGEELFTGVVPILVELD",
+              "cds": "ATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGA",
+              "utr5": "TACGTTTTGACCTTCGTTCATTTTG",
+              "utr3": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+              "complete_construct": "TACGTTTTGACCTTCGTTCATTTTGATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGATGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+              "lengths": {
+                "protein": 20,
+                "cds": 101,
+                "utr5": 25,
+                "utr3": 74,
+                "total": 200
+              }
+            },
+            {
+              "name": "Antigen3",
+              "protein_seq": "MALWMRLLPLLALLALWGPDPAAA",
+              "cds": "ATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGA",
+              "utr5": "TACGTTTTGACCTTCGTTCATTTTG",
+              "utr3": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+              "complete_construct": "TACGTTTTGACCTTCGTTCATTTTGATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGATGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+              "lengths": {
+                "protein": 24,
+                "cds": 101,
+                "utr5": 25,
+                "utr3": 74,
+                "total": 200
+              }
+            }
+          ],
+          "total_length": 600,
+          "avg_length": 200.0
+        }
+      }
+    },
+    "research_workflow": {
+      "status": "passed",
+      "duration": 0.0027284622192382812,
+      "details": {
+        "details": {
+          "utr5_analysis": [
+            {
+              "length_type": "short",
+              "sequence": "TACGTTTTGACCTTCGTTCATTTTG",
+              "length": 25,
+              "gc_content": 36.0,
+              "prediction_score": 0.816,
+              "translation_efficiency": "High",
+              "stability_score": 0.7343999999999999
+            },
+            {
+              "length_type": "medium",
+              "sequence": "TACGTTTTGACCTTCGTTCATTTTGAGCGTCGACTGATCGTAGCTAGCTAG",
+              "length": 51,
+              "gc_content": 45.09803921568628,
+              "prediction_score": 0.8066666666666666,
+              "translation_efficiency": "High",
+              "stability_score": 0.726
+            },
+            {
+              "length_type": "long",
+              "sequence": "TACGTTTTGACCTTCGTTCATTTTGAGCGTCGACTGATCGTAGCTAGCTAGATCGATCGATCGTAGCTAGCTAG",
+              "length": 74,
+              "gc_content": 45.94594594594595,
+              "prediction_score": 0.7994594594594594,
+              "translation_efficiency": "High",
+              "stability_score": 0.7195135135135134
+            }
+          ],
+          "utr3_analysis": [
+            {
+              "length_type": "short",
+              "sequence": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCC",
+              "length": 33,
+              "gc_content": 66.66666666666666,
+              "prediction_score": 0.18304000000000004,
+              "stability_score": 0.20134400000000005,
+              "mrna_half_life": "Medium"
+            },
+            {
+              "length_type": "medium",
+              "sequence": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+              "length": 74,
+              "gc_content": 66.21621621621621,
+              "prediction_score": 0.41392000000000007,
+              "stability_score": 0.4553120000000001,
+              "mrna_half_life": "Medium"
+            },
+            {
+              "length_type": "long",
+              "sequence": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTCGGCTAGCTAGCTCGATCGATCGTAGCTAGCTAG",
+              "length": 107,
+              "gc_content": 62.616822429906534,
+              "prediction_score": 0.447588785046729,
+              "stability_score": 0.4923476635514019,
+              "mrna_half_life": "Medium"
+            }
+          ],
+          "best_5utr": {
+            "length_type": "short",
+            "sequence": "TACGTTTTGACCTTCGTTCATTTTG",
+            "length": 25,
+            "gc_content": 36.0,
+            "prediction_score": 0.816,
+            "translation_efficiency": "High",
+            "stability_score": 0.7343999999999999
+          },
+          "best_3utr": {
+            "length_type": "long",
+            "sequence": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTCGGCTAGCTAGCTCGATCGATCGTAGCTAGCTAG",
+            "length": 107,
+            "gc_content": 62.616822429906534,
+            "prediction_score": 0.447588785046729,
+            "stability_score": 0.4923476635514019,
+            "mrna_half_life": "Medium"
+          },
+          "total_variants_tested": 6
+        }
+      }
+    },
+    "high_throughput_screening": {
+      "status": "passed",
+      "duration": 6.341934204101562e-05,
+      "details": {
+        "details": {
+          "total_samples": 10,
+          "valid_count": 6,
+          "invalid_count": 4,
+          "pass_rate": 60.0,
+          "expected_valid": 6,
+          "validation_correct": true,
+          "results": [
+            {
+              "sample_id": "DNA_Sample_001",
+              "sequence": "ATCGATCGATCGATCGATCG",
+              "type": "dna",
+              "valid": true,
+              "length": 20,
+              "error": null
+            },
+            {
+              "sample_id": "DNA_Sample_002",
+              "sequence": "GGCCTTAAGCGCGCGCGCGC",
+              "type": "dna",
+              "valid": true,
+              "length": 20,
+              "error": null
+            },
+            {
+              "sample_id": "RNA_Sample_001",
+              "sequence": "AUCGAUCGAUCGAUCGAUCG",
+              "type": "rna",
+              "valid": true,
+              "length": 20,
+              "error": null
+            },
+            {
+              "sample_id": "RNA_Sample_002",
+              "sequence": "GGGAAACCCUUUGCCCAAAG",
+              "type": "rna",
+              "valid": true,
+              "length": 20,
+              "error": null
+            },
+            {
+              "sample_id": "Protein_001",
+              "sequence": "MVSKGEELFTGVVPILVELD",
+              "type": "protein",
+              "valid": true,
+              "length": 20,
+              "error": null
+            },
+            {
+              "sample_id": "Protein_002",
+              "sequence": "MALWMRLLPLLALLALWGPD",
+              "type": "protein",
+              "valid": true,
+              "length": 20,
+              "error": null
+            },
+            {
+              "sample_id": "Invalid_DNA",
+              "sequence": "ATCGXYZ",
+              "type": "dna",
+              "valid": false,
+              "length": 7,
+              "error": null
+            },
+            {
+              "sample_id": "Invalid_RNA",
+              "sequence": "AUCGZYX",
+              "type": "rna",
+              "valid": false,
+              "length": 7,
+              "error": null
+            },
+            {
+              "sample_id": "Invalid_Protein",
+              "sequence": "MVSKZ",
+              "type": "protein",
+              "valid": false,
+              "length": 5,
+              "error": null
+            },
+            {
+              "sample_id": "Empty_Seq",
+              "sequence": "",
+              "type": "dna",
+              "valid": false,
+              "length": 0,
+              "error": null
+            }
+          ]
+        }
+      }
+    },
+    "background_job_workflow": {
+      "status": "passed",
+      "duration": 0.0051081180572509766,
+      "details": {
+        "details": {
+          "jobs_submitted": 3,
+          "submitted_job_details": [
+            {
+              "description": "Large CDS batch",
+              "job_id": "bf53ad0c",
+              "tool": "submit_cds_generation",
+              "params": {
+                "protein_sequences": [
+                  "MVSKGEELFTG",
+                  "MALKDWLKEQ",
+                  "MGLVPR"
+                ],
+                "job_name": "research_cds_batch_1"
+              },
+              "status": "running"
+            },
+            {
+              "description": "UTR5 optimization",
+              "job_id": "4f28b12b",
+              "tool": "submit_utr5_generation",
+              "params": {
+                "utr_length": "medium",
+                "num_variants": 5,
+                "job_name": "utr5_optimization_study"
+              },
+              "status": "running"
+            },
+            {
+              "description": "UTR3 variants",
+              "job_id": "6e187ac5",
+              "tool": "submit_utr3_generation",
+              "params": {
+                "utr_length": "long",
+                "num_variants": 3,
+                "job_name": "utr3_stability_test"
+              },
+              "status": "running"
+            }
+          ],
+          "total_jobs_in_system": 27
+        }
+      }
+    }
+  },
+  "summary": {
+    "total_scenarios": 5,
+    "passed": 5,
+    "failed": 0,
+    "pass_rate": "100.0%"
+  },
+  "issues": []
+}

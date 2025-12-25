@@ -1,0 +1,34 @@
+{
+  "_description": "Configuration for 3' UTR Property Prediction using GEMORNA",
+  "_script": "scripts/utr3_prediction.py",
+  "_function": "run_utr3_prediction",
+  "device": "auto",
+  "model_checkpoint": "checkpoints/3utr.pt",
+  "min_sequence_length": 15,
+  "max_sequence_length": 300,
+  "prediction_threshold": 0.5,
+  "valid_nucleotides": ["A", "C", "G", "T", "U", "N"],
+  "output_format": "text",
+  "analysis_features": {
+    "mrna_stability": true,
+    "polyadenylation_signals": true,
+    "au_rich_elements": true,
+    "translation_regulation": true,
+    "half_life_estimation": true,
+    "gc_content": true,
+    "au_content": true
+  },
+  "regulatory_elements": {
+    "polya_signals": ["AAUAAA", "AUUAAA", "AGUAAA", "AAUAAC", "AAUACA"],
+    "au_rich_patterns": ["AUUUA", "UAUUUAU", "AUUUAUUUA"]
+  },
+  "_notes": {
+    "device_options": ["auto", "cuda", "cpu"],
+    "output_format_options": ["text", "json"],
+    "sequence_length": "Typical 3' UTRs are 15-300 nucleotides, often longer than 5' UTRs",
+    "prediction_features": "mRNA stability, polyadenylation, AU-rich elements, half-life",
+    "model_requirements": "Requires GEMORNA 3' UTR prediction model checkpoint",
+    "regulatory_focus": "3' UTRs contain more regulatory elements than 5' UTRs",
+    "half_life_categories": "Long (>4h), Medium (1-4h), Short (<1h)"
+  }
+}

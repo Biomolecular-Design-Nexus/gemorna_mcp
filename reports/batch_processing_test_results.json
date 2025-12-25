@@ -1,0 +1,338 @@
+{
+  "test_date": "2025-12-25 07:41:37",
+  "tests": {
+    "batch_cds_generation": {
+      "status": "passed",
+      "duration": 1.5497949123382568,
+      "details": {
+        "details": {
+          "proteins_processed": 5,
+          "total_duration": 1.5497736930847168,
+          "avg_duration_per_protein": 0.30995473861694334,
+          "all_successful": true
+        }
+      }
+    },
+    "batch_utr_generation": {
+      "status": "passed",
+      "duration": 0.0027153491973876953,
+      "details": {
+        "details": {
+          "utr_types_generated": 6,
+          "total_duration": 0.0027027130126953125,
+          "results": {
+            "5utr": [
+              {
+                "status": "success",
+                "results": [
+                  {
+                    "utr_length": "short",
+                    "variant_id": 1,
+                    "generated_5utr": "TACGTTTTGACCTTCGTTCATTTTG",
+                    "length": 25,
+                    "gc_content": 36.0,
+                    "target_length": 25
+                  },
+                  {
+                    "utr_length": "short",
+                    "variant_id": 2,
+                    "generated_5utr": "TACGTTTTGACCTTCGTTCATTTTG",
+                    "length": 25,
+                    "gc_content": 36.0,
+                    "target_length": 25
+                  }
+                ],
+                "output_file": null,
+                "metadata": {
+                  "utr_length": "short",
+                  "num_variants": 2,
+                  "device": "cuda",
+                  "config": {
+                    "device": "auto",
+                    "model_checkpoint": "checkpoints/gemorna_5utr.pt",
+                    "valid_lengths": [
+                      "short",
+                      "medium",
+                      "long"
+                    ],
+                    "length_targets": {
+                      "short": 25,
+                      "medium": 50,
+                      "long": 75
+                    },
+                    "output_format": "fasta",
+                    "max_variants": 10
+                  }
+                }
+              },
+              {
+                "status": "success",
+                "results": [
+                  {
+                    "utr_length": "medium",
+                    "variant_id": 1,
+                    "generated_5utr": "TACGTTTTGACCTTCGTTCATTTTGAGCGTCGACTGATCGTAGCTAGCTAG",
+                    "length": 51,
+                    "gc_content": 45.09803921568628,
+                    "target_length": 50
+                  },
+                  {
+                    "utr_length": "medium",
+                    "variant_id": 2,
+                    "generated_5utr": "TACGTTTTGACCTTCGTTCATTTTGAGCGTCGACTGATCGTAGCTAGCTAG",
+                    "length": 51,
+                    "gc_content": 45.09803921568628,
+                    "target_length": 50
+                  }
+                ],
+                "output_file": null,
+                "metadata": {
+                  "utr_length": "medium",
+                  "num_variants": 2,
+                  "device": "cuda",
+                  "config": {
+                    "device": "auto",
+                    "model_checkpoint": "checkpoints/gemorna_5utr.pt",
+                    "valid_lengths": [
+                      "short",
+                      "medium",
+                      "long"
+                    ],
+                    "length_targets": {
+                      "short": 25,
+                      "medium": 50,
+                      "long": 75
+                    },
+                    "output_format": "fasta",
+                    "max_variants": 10
+                  }
+                }
+              },
+              {
+                "status": "success",
+                "results": [
+                  {
+                    "utr_length": "long",
+                    "variant_id": 1,
+                    "generated_5utr": "TACGTTTTGACCTTCGTTCATTTTGAGCGTCGACTGATCGTAGCTAGCTAGATCGATCGATCGTAGCTAGCTAG",
+                    "length": 74,
+                    "gc_content": 45.94594594594595,
+                    "target_length": 75
+                  },
+                  {
+                    "utr_length": "long",
+                    "variant_id": 2,
+                    "generated_5utr": "TACGTTTTGACCTTCGTTCATTTTGAGCGTCGACTGATCGTAGCTAGCTAGATCGATCGATCGTAGCTAGCTAG",
+                    "length": 74,
+                    "gc_content": 45.94594594594595,
+                    "target_length": 75
+                  }
+                ],
+                "output_file": null,
+                "metadata": {
+                  "utr_length": "long",
+                  "num_variants": 2,
+                  "device": "cuda",
+                  "config": {
+                    "device": "auto",
+                    "model_checkpoint": "checkpoints/gemorna_5utr.pt",
+                    "valid_lengths": [
+                      "short",
+                      "medium",
+                      "long"
+                    ],
+                    "length_targets": {
+                      "short": 25,
+                      "medium": 50,
+                      "long": 75
+                    },
+                    "output_format": "fasta",
+                    "max_variants": 10
+                  }
+                }
+              }
+            ],
+            "3utr": [
+              {
+                "status": "success",
+                "results": [
+                  {
+                    "utr_length": "short",
+                    "variant_id": 1,
+                    "generated_3utr": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCC",
+                    "length": 33,
+                    "gc_content": 66.66666666666666,
+                    "target_length": 35
+                  },
+                  {
+                    "utr_length": "short",
+                    "variant_id": 2,
+                    "generated_3utr": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCC",
+                    "length": 33,
+                    "gc_content": 66.66666666666666,
+                    "target_length": 35
+                  }
+                ],
+                "output_file": null,
+                "metadata": {
+                  "utr_length": "short",
+                  "num_variants": 2,
+                  "device": "cuda",
+                  "config": {
+                    "device": "auto",
+                    "model_checkpoint": "checkpoints/gemorna_3utr.pt",
+                    "valid_lengths": [
+                      "short",
+                      "medium",
+                      "long"
+                    ],
+                    "length_targets": {
+                      "short": 35,
+                      "medium": 75,
+                      "long": 120
+                    },
+                    "output_format": "fasta",
+                    "max_variants": 10
+                  }
+                }
+              },
+              {
+                "status": "success",
+                "results": [
+                  {
+                    "utr_length": "medium",
+                    "variant_id": 1,
+                    "generated_3utr": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+                    "length": 74,
+                    "gc_content": 66.21621621621621,
+                    "target_length": 75
+                  },
+                  {
+                    "utr_length": "medium",
+                    "variant_id": 2,
+                    "generated_3utr": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC",
+                    "length": 74,
+                    "gc_content": 66.21621621621621,
+                    "target_length": 75
+                  }
+                ],
+                "output_file": null,
+                "metadata": {
+                  "utr_length": "medium",
+                  "num_variants": 2,
+                  "device": "cuda",
+                  "config": {
+                    "device": "auto",
+                    "model_checkpoint": "checkpoints/gemorna_3utr.pt",
+                    "valid_lengths": [
+                      "short",
+                      "medium",
+                      "long"
+                    ],
+                    "length_targets": {
+                      "short": 35,
+                      "medium": 75,
+                      "long": 120
+                    },
+                    "output_format": "fasta",
+                    "max_variants": 10
+                  }
+                }
+              },
+              {
+                "status": "success",
+                "results": [
+                  {
+                    "utr_length": "long",
+                    "variant_id": 1,
+                    "generated_3utr": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTCGGCTAGCTAGCTCGATCGATCGTAGCTAGCTAG",
+                    "length": 107,
+                    "gc_content": 62.616822429906534,
+                    "target_length": 120
+                  },
+                  {
+                    "utr_length": "long",
+                    "variant_id": 2,
+                    "generated_3utr": "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTCGGCTAGCTAGCTCGATCGATCGTAGCTAGCTAG",
+                    "length": 107,
+                    "gc_content": 62.616822429906534,
+                    "target_length": 120
+                  }
+                ],
+                "output_file": null,
+                "metadata": {
+                  "utr_length": "long",
+                  "num_variants": 2,
+                  "device": "cuda",
+                  "config": {
+                    "device": "auto",
+                    "model_checkpoint": "checkpoints/gemorna_3utr.pt",
+                    "valid_lengths": [
+                      "short",
+                      "medium",
+                      "long"
+                    ],
+                    "length_targets": {
+                      "short": 35,
+                      "medium": 75,
+                      "long": 120
+                    },
+                    "output_format": "fasta",
+                    "max_variants": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "batch_utr_prediction": {
+      "status": "passed",
+      "duration": 0.0010166168212890625,
+      "details": {
+        "details": {
+          "predictions_made": 6,
+          "total_duration": 0.001005411148071289,
+          "avg_duration_per_prediction": 0.00016756852467854819
+        }
+      }
+    },
+    "concurrent_job_submission": {
+      "status": "passed",
+      "duration": 0.007330894470214844,
+      "details": {
+        "details": {
+          "jobs_submitted": 5,
+          "submission_duration": 0.005150794982910156,
+          "total_jobs_in_system": 18,
+          "submitted_job_ids": [
+            "ca6e2696",
+            "f3290c4b",
+            "cc6af07d",
+            "68cd87a1",
+            "77a7026d"
+          ]
+        }
+      }
+    },
+    "sequence_validation_batch": {
+      "status": "passed",
+      "duration": 5.221366882324219e-05,
+      "details": {
+        "details": {
+          "sequences_validated": 8,
+          "total_duration": 4.506111145019531e-05,
+          "all_validations_correct": true
+        }
+      }
+    }
+  },
+  "summary": {
+    "total_tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "pass_rate": "100.0%"
+  },
+  "issues": []
+}

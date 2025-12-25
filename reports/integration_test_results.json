@@ -1,0 +1,57 @@
+{
+  "test_date": "2025-12-25 07:38:01",
+  "tests": {
+    "tool_listing": {
+      "status": "passed",
+      "duration": 1.9073486328125e-06,
+      "details": {}
+    },
+    "validate_sequence": {
+      "status": "passed",
+      "duration": 1.5497207641601562e-05,
+      "details": {}
+    },
+    "get_info": {
+      "status": "passed",
+      "duration": 0.0001392364501953125,
+      "details": {}
+    },
+    "cds_generation": {
+      "status": "passed",
+      "duration": 1.8923189640045166,
+      "details": {}
+    },
+    "utr5_generation": {
+      "status": "passed",
+      "duration": 0.0024557113647460938,
+      "details": {}
+    },
+    "utr3_generation": {
+      "status": "passed",
+      "duration": 0.003117084503173828,
+      "details": {}
+    },
+    "utr5_prediction": {
+      "status": "passed",
+      "duration": 0.00035762786865234375,
+      "details": {}
+    },
+    "utr3_prediction": {
+      "status": "passed",
+      "duration": 0.0003829002380371094,
+      "details": {}
+    },
+    "submit_api": {
+      "status": "passed",
+      "duration": 0.0012965202331542969,
+      "details": {}
+    }
+  },
+  "summary": {
+    "total_tests": 9,
+    "passed": 9,
+    "failed": 0,
+    "pass_rate": "100.0%"
+  },
+  "issues": []
+}

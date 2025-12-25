@@ -1,0 +1,26 @@
+{
+  "_description": "Configuration for 5' UTR Property Prediction using GEMORNA",
+  "_script": "scripts/utr5_prediction.py",
+  "_function": "run_utr5_prediction",
+  "device": "auto",
+  "model_checkpoint": "checkpoints/5utr.pt",
+  "min_sequence_length": 10,
+  "max_sequence_length": 200,
+  "prediction_threshold": 0.5,
+  "valid_nucleotides": ["A", "C", "G", "T", "U", "N"],
+  "output_format": "text",
+  "analysis_features": {
+    "translation_efficiency": true,
+    "ribosome_binding": true,
+    "stability_score": true,
+    "gc_content": true
+  },
+  "_notes": {
+    "device_options": ["auto", "cuda", "cpu"],
+    "output_format_options": ["text", "json"],
+    "sequence_length": "Typical 5' UTRs are 10-200 nucleotides",
+    "prediction_features": "Translation efficiency, ribosome binding strength, stability",
+    "model_requirements": "Requires GEMORNA 5' UTR prediction model checkpoint",
+    "threshold_usage": "Used for binary classification of regulatory elements"
+  }
+}

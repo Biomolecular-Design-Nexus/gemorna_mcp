@@ -1,0 +1,22 @@
+{
+  "_description": "Configuration for 5' UTR Generation using GEMORNA",
+  "_script": "scripts/utr5_generation.py",
+  "_function": "run_utr5_generation",
+  "device": "auto",
+  "model_checkpoint": "checkpoints/gemorna_5utr.pt",
+  "vocab_path": "vocab/utr_vocab.pkl",
+  "output_format": "fasta",
+  "length_targets": {
+    "short": 25,
+    "medium": 50,
+    "long": 100
+  },
+  "valid_nucleotides": ["A", "C", "G", "T", "U", "N"],
+  "_notes": {
+    "device_options": ["auto", "cuda", "cpu"],
+    "output_format_options": ["fasta"],
+    "length_categories": "short=~25nt, medium=~50nt, long=~100nt",
+    "nucleotide_handling": "Script normalizes T to U for RNA sequences",
+    "model_requirements": "Requires GEMORNA 5' UTR generation model checkpoint"
+  }
+}
