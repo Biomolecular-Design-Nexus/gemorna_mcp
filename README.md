@@ -56,23 +56,25 @@ GEMORNA MCP provides AI-powered mRNA sequence design and optimization tools for 
 - ~500MB storage for models
 - Optional: CUDA-capable GPU for acceleration
 
-### Create Environment
+### Quick Setup
+
+The easiest way to set up the environment is using the provided setup script:
 
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gemorna_mcp
+cd gemorna_mcp
+bash quick_setup.sh
+```
 
-# Create conda environment from specification (use mamba if available)
+This will automatically create the environment and install all dependencies.
+
+### Manual Installation (Alternative)
+
+If you prefer manual installation:
+
+```bash
+# Create conda environment from specification
 mamba env create -f repo/GEMORNA/environment.yaml -p ./env
-# or: conda env create -f repo/GEMORNA/environment.yaml -p ./env
-
-# Initialize shell for activation
-eval "$(mamba shell hook --shell bash)"
-# or: eval "$(conda shell hook --shell bash)"
-
-# Activate environment
 mamba activate ./env
-# or: conda activate ./env
 
 # Install MCP dependencies
 pip install fastmcp loguru --ignore-installed
