@@ -50,35 +50,39 @@ GEMORNA MCP provides AI-powered mRNA sequence design and optimization tools for 
 ## Installation
 
 ### Prerequisites
-- Conda or Mamba (mamba recommended for faster installation)
-- Python 3.10+
+- Python 3.10 and `python3.10-venv`
+- A verified GEMORNA upstream checkout and model directory under `/data1024`
 - ~2GB RAM for model loading
-- ~500MB storage for models
 - Optional: CUDA-capable GPU for acceleration
 
 ### Quick Setup
 
-The easiest way to set up the environment is using the provided setup script:
+Validate the required assets before installing anything:
 
 ```bash
 cd gemorna_mcp
-bash quick_setup.sh
+GEMORNA_UPSTREAM_DIR=/data1024/macromnex/evidence/gemorna_mcp/artifacts/upstream/RainaBio-GEMORNA \
+GEMORNA_MODEL_DIR=/data1024/macromnex/evidence/gemorna_mcp/artifacts/models \
+bash quick_setup.sh --check
 ```
 
-This will automatically create the environment and install all dependencies.
+`--check` is read-only and fails when an asset is missing. After it passes,
+run `bash quick_setup.sh` to create the isolated runtime at
+`/data1024/macromnex/runtime/gemorna_mcp/venv`.
 
 ### Manual Installation (Alternative)
 
-If you prefer manual installation:
+If you prefer manual installation, use the same verified asset directories:
 
 ```bash
-# Create conda environment from specification
-mamba env create -f repo/GEMORNA/environment.yaml -p ./env
-mamba activate ./env
-
-# Install MCP dependencies
-pip install fastmcp loguru --ignore-installed
+python3.10 -m venv /data1024/macromnex/runtime/gemorna_mcp/venv
+/data1024/macromnex/runtime/gemorna_mcp/venv/bin/pip install \
+  numpy==1.26.4 pandas==2.0.2 tqdm==4.66.5 biopython==1.72 \
+  scikit-learn==1.5.2 fastmcp==2.14.1 mcp==1.24.0 loguru==0.7.3
 ```
+
+Set `GEMORNA_UPSTREAM_DIR` and `GEMORNA_MODEL_DIR` to the directories verified by
+`quick_setup.sh --check` before running tools.
 
 ---
 
@@ -472,7 +476,8 @@ Get results: use get_job_result when status shows completed
 ### Example 5: Production-Ready mRNA Therapeutic Workflow
 **Goal:** Complete therapeutic mRNA design pipeline with validation and optimization
 
-This example demonstrates the full workflow used in the comprehensive testing (100% pass rate):
+This example demonstrates the full workflow. Historical pass-rate claims were
+invalidated by the 2026-10-28 audit; see `reports/FINAL_TEST_REPORT.md`.
 
 **Phase 1: Sequence Generation & Optimization**
 ```bash
@@ -544,7 +549,7 @@ Complete mRNA design pipeline using tested MCP patterns:
 - **UTR Generation**: <0.01s per variant
 - **UTR Prediction**: <0.01s per sequence
 - **Batch Throughput**: 5 proteins in 1.55s (3.2 proteins/sec)
-- **Success Rate**: 100% (23/23 test scenarios passed)
+- **Success Rate**: See current regression evidence under `tests/regression/`.
 
 **Quality Assurance Checklist:**
 - ✅ All sequences validated for biological correctness
@@ -740,6 +745,6 @@ Based on [GEMORNA](https://github.com/Kuanhao-Liu/GEMORNA) - Generative mRNA Opt
 
 ---
 
-**Status**: ✅ Production Ready - All 17 tools tested and validated
+**Status**: ⚠️ Tested with limitations — not production-ready; see the 2026-10-28 audit handoff.
 **Last Updated**: December 25, 2025
-**Test Coverage**: 100% (23/23 test scenarios passed)
+**Test Coverage**: Historical 23/23 claim is invalidated; use the regression suite.

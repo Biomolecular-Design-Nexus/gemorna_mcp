@@ -62,7 +62,8 @@
   },
 
   "global_settings": {
-    "repo_path": "repo/GEMORNA",
+    "repo_path": "/data1024/macromnex/evidence/gemorna_mcp/artifacts/upstream/RainaBio-GEMORNA",
+    "model_dir": "/data1024/macromnex/evidence/gemorna_mcp/artifacts/models",
     "default_device": "auto",
     "supported_devices": ["auto", "cuda", "cpu"],
     "required_files": {
