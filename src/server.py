@@ -332,7 +332,6 @@ def predict_utr3_properties(
 def submit_cds_generation(
     protein_sequences: List[str],
     input_file: Optional[str] = None,
-    output_dir: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
 ) -> dict:
@@ -347,7 +346,6 @@ def submit_cds_generation(
     Args:
         protein_sequences: List of protein sequence strings
         input_file: Path to file with protein sequences (alternative to protein_sequences)
-        output_dir: Directory to save all outputs
         device: Computing device ("auto", "cuda", or "cpu")
         job_name: Optional name for the batch job
 
@@ -361,15 +359,12 @@ def submit_cds_generation(
 
     # Convert list to file for batch processing
     if protein_sequences:
-        # Create temporary input file
-        input_content = "\\n".join(protein_sequences)
-        args = {"protein_sequences": input_content}
+        args = {"protein_sequences": protein_sequences}
     else:
         args = {"input_file": input_file}
 
     args.update({
-        "device": device,
-        "output_dir": output_dir
+        "device": device
     })
 
     return job_manager.submit_job(
@@ -382,7 +377,6 @@ def submit_cds_generation(
 def submit_utr5_generation(
     utr_length: str = "medium",
     num_variants: int = 10,
-    output_dir: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
 ) -> dict:
@@ -394,7 +388,6 @@ def submit_utr5_generation(
     Args:
         utr_length: Length category ("short", "medium", or "long")
         num_variants: Number of sequence variants to generate
-        output_dir: Directory to save outputs
         device: Computing device ("auto", "cuda", or "cpu")
         job_name: Optional name for the job
 
@@ -411,8 +404,7 @@ def submit_utr5_generation(
         args={
             "utr_length": utr_length,
             "num_variants": num_variants,
-            "device": device,
-            "output_dir": output_dir
+            "device": device
         },
         job_name=job_name or f"utr5_gen_{utr_length}_{num_variants}"
     )
@@ -421,7 +413,6 @@ def submit_utr5_generation(
 def submit_utr3_generation(
     utr_length: str = "medium",
     num_variants: int = 10,
-    output_dir: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
 ) -> dict:
@@ -433,7 +424,6 @@ def submit_utr3_generation(
     Args:
         utr_length: Length category ("short", "medium", or "long")
         num_variants: Number of sequence variants to generate
-        output_dir: Directory to save outputs
         device: Computing device ("auto", "cuda", or "cpu")
         job_name: Optional name for the job
 
@@ -450,8 +440,7 @@ def submit_utr3_generation(
         args={
             "utr_length": utr_length,
             "num_variants": num_variants,
-            "device": device,
-            "output_dir": output_dir
+            "device": device
         },
         job_name=job_name or f"utr3_gen_{utr_length}_{num_variants}"
     )
@@ -460,7 +449,6 @@ def submit_utr3_generation(
 def submit_utr5_prediction(
     sequences: List[str],
     input_file: Optional[str] = None,
-    output_dir: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
 ) -> dict:
@@ -475,7 +463,6 @@ def submit_utr5_prediction(
     Args:
         sequences: List of 5' UTR sequence strings
         input_file: Path to file with UTR sequences (alternative to sequences)
-        output_dir: Directory to save all outputs
         device: Computing device ("auto", "cuda", or "cpu")
         job_name: Optional name for the batch job
 
@@ -489,14 +476,12 @@ def submit_utr5_prediction(
 
     # Convert list to file for batch processing
     if sequences:
-        input_content = "\\n".join(sequences)
-        args = {"sequences": input_content}
+        args = {"sequences": sequences}
     else:
         args = {"input_file": input_file}
 
     args.update({
-        "device": device,
-        "output_dir": output_dir
+        "device": device
     })
 
     return job_manager.submit_job(
@@ -509,7 +494,6 @@ def submit_utr5_prediction(
 def submit_utr3_prediction(
     sequences: List[str],
     input_file: Optional[str] = None,
-    output_dir: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
 ) -> dict:
@@ -524,7 +508,6 @@ def submit_utr3_prediction(
     Args:
         sequences: List of 3' UTR sequence strings
         input_file: Path to file with UTR sequences (alternative to sequences)
-        output_dir: Directory to save all outputs
         device: Computing device ("auto", "cuda", or "cpu")
         job_name: Optional name for the batch job
 
@@ -538,14 +521,12 @@ def submit_utr3_prediction(
 
     # Convert list to file for batch processing
     if sequences:
-        input_content = "\\n".join(sequences)
-        args = {"sequences": input_content}
+        args = {"sequences": sequences}
     else:
         args = {"input_file": input_file}
 
     args.update({
-        "device": device,
-        "output_dir": output_dir
+        "device": device
     })
 
     return job_manager.submit_job(

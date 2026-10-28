@@ -250,7 +250,7 @@ def run_cds_generation(
 
         return {
             "results": all_results,
-            "output_file": str(output_path) if output_path else None,
+        "output_file": output_path if isinstance(output_path, list) else (str(output_path) if output_path else None),
             "metadata": {
                 "num_sequences": len(sequences),
                 "device": str(device),
@@ -262,6 +262,17 @@ def run_cds_generation(
 
     finally:
         os.chdir(original_dir)
+
+
+def _write_result_json(path, result):
+    if not path:
+        return
+    from pathlib import Path as _Path
+    target = _Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(result, indent=2, default=str))
+    temporary.replace(target)
 
 # ==============================================================================
 # CLI Interface
@@ -280,6 +291,7 @@ def main():
     # Output options
     parser.add_argument('--output_file', '-o', type=str, help='Output file to save generated CDS (FASTA format)')
     parser.add_argument('--config', '-c', type=str, help='Config file (JSON)')
+    parser.add_argument('--result_json', type=str, help='Optional structured result output')
 
     # Device options
     parser.add_argument('--device', type=str, choices=['auto', 'cuda', 'cpu'],
@@ -313,6 +325,7 @@ def main():
         if result['output_file']:
             print(f"   Output saved to: {result['output_file']}", file=sys.stderr)
 
+        _write_result_json(args.result_json, result)
         return result
 
     except Exception as e:
