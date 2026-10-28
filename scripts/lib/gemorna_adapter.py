@@ -13,6 +13,8 @@ DEFAULT_UPSTREAM = (
     Path("/data1024/macromnex/evidence/gemorna_mcp/artifacts/upstream/RainaBio-GEMORNA")
 )
 DEFAULT_MODELS = Path("/data1024/macromnex/evidence/gemorna_mcp/artifacts/models")
+DATA_ROOT = Path("/data1024")
+DEFAULT_OUTPUT_ROOT = DATA_ROOT / "macromnex"
 CODON_TABLE = {
     "TTT": "F", "TTC": "F", "TTA": "L", "TTG": "L", "TCT": "S", "TCC": "S", "TCA": "S", "TCG": "S",
     "TAT": "Y", "TAC": "Y", "TAA": "*", "TAG": "*", "TGT": "C", "TGC": "C", "TGA": "*", "TGG": "W",
@@ -31,6 +33,25 @@ def upstream_dir() -> Path:
 
 def model_dir() -> Path:
     return Path(os.environ.get("GEMORNA_MODEL_DIR", DEFAULT_MODELS)).resolve()
+
+
+def output_root() -> Path:
+    root = Path(os.environ.get("GEMORNA_OUTPUT_ROOT", DEFAULT_OUTPUT_ROOT)).resolve()
+    if not root.is_relative_to(DATA_ROOT.resolve()):
+        raise ValueError(f"GEMORNA_OUTPUT_ROOT must be under {DATA_ROOT}: {root}")
+    return root
+
+
+def resolve_output_path(path: str | Path, *, root: str | Path | None = None) -> Path:
+    """Resolve an output path and confine it to the approved output root."""
+    allowed = Path(root).resolve() if root is not None else output_root()
+    candidate = Path(path)
+    if not candidate.is_absolute():
+        candidate = allowed / candidate
+    resolved = candidate.resolve()
+    if not resolved.is_relative_to(allowed):
+        raise ValueError(f"output path is outside output root {allowed}: {resolved}")
+    return resolved
 
 
 def _upstream_command(mode: str) -> tuple[Path, Path]:

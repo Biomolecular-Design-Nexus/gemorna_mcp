@@ -32,6 +32,7 @@ from lib.gemorna_adapter import (
     describe_mode,
     execution_capability as _adapter_capability,
     generate_variants,
+    resolve_output_path,
 )
 
 # ==============================================================================
@@ -185,10 +186,10 @@ def run_utr3_generation(
     output_path = None
     if output_file:
         if num_variants == 1:
-            output_path = Path(original_dir) / output_file
+            output_path = resolve_output_path(output_file)
             save_fasta(all_results[0]['generated_3utr'], f"3UTR_generated_{utr_length}", output_path)
         else:
-            output_dir = Path(original_dir) / Path(output_file).stem
+            output_dir = resolve_output_path(Path(output_file).stem)
             output_dir.mkdir(parents=True, exist_ok=True)
             saved_files = []
             for result in all_results:

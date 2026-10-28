@@ -33,6 +33,7 @@ from lib.gemorna_adapter import (
     execution_capability as _adapter_capability,
     parse_generated_sequence,
     read_sequences,
+    resolve_output_path,
     run_upstream,
     validate_cds_for_protein as _validate_cds_for_protein,
 )
@@ -229,12 +230,12 @@ def run_cds_generation(
             if len(all_results) == 1:
                 # Single sequence
                 result = all_results[0]
-                output_path = Path(original_dir) / output_file
+                output_path = resolve_output_path(output_file)
                 description = f"CDS_generated_from_{result['protein_sequence'][:20]}"
                 save_fasta(result['generated_cds'], description, output_path)
             else:
                 # Multiple sequences - save individually
-                output_dir = Path(original_dir) / Path(output_file).stem
+                output_dir = resolve_output_path(Path(output_file).stem)
                 output_dir.mkdir(parents=True, exist_ok=True)
                 saved_files = []
 

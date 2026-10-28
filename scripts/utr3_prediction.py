@@ -31,6 +31,7 @@ from lib.gemorna_adapter import (
     execution_capability as _adapter_capability,
     parse_prediction as _parse_prediction,
     read_sequences,
+    resolve_output_path,
     run_upstream,
 )
 
@@ -217,11 +218,11 @@ def run_utr3_prediction(
     if output_file:
         if len(all_results) == 1:
             # Single sequence
-            output_path = Path(original_dir) / output_file
+            output_path = resolve_output_path(output_file)
             save_analysis(all_results[0], output_path)
         else:
             # Multiple sequences - save individually
-            output_dir = Path(original_dir) / Path(output_file).stem
+            output_dir = resolve_output_path(Path(output_file).stem)
             output_dir.mkdir(parents=True, exist_ok=True)
             saved_files = []
 

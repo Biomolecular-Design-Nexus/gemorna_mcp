@@ -7,6 +7,7 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SRC = PROJECT_ROOT / "src"
+TEST_ROOT = Path("/data1024/macromnex/tmp/gemorna_mcp/regression")
 sys.path.insert(0, str(SRC))
 from jobs.manager import JobManager
 
@@ -24,13 +25,13 @@ def wait_terminal(manager, job_id, timeout=10):
 
 
 def test_job_uses_current_interpreter_and_data_root(tmp_path):
-    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    manager = JobManager(jobs_dir=TEST_ROOT / "default")
     assert manager.python_executable == sys.executable
-    assert manager.jobs_dir == (tmp_path / "jobs").resolve()
+    assert manager.jobs_dir == (TEST_ROOT / "default").resolve()
 
 
 def test_batch_sequences_are_written_to_supported_input_file(tmp_path):
-    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    manager = JobManager(jobs_dir=TEST_ROOT / "batch")
     script = tmp_path / "scripts" / "cds_generation.py"
     script.parent.mkdir()
     script.write_text("")
@@ -40,7 +41,7 @@ def test_batch_sequences_are_written_to_supported_input_file(tmp_path):
         job_name="batch",
     )
     metadata = manager._load_metadata(job["job_id"])
-    command = manager._build_command(metadata, tmp_path / "jobs" / job["job_id"])
+    command = manager._build_command(metadata, manager.jobs_dir / job["job_id"])
     assert "--protein_sequences" not in command
     input_arg = command[command.index("--input_file") + 1]
     assert Path(input_arg).read_text().splitlines() == ["MVSKGEEL", "MALWMRLL"]
@@ -48,7 +49,7 @@ def test_batch_sequences_are_written_to_supported_input_file(tmp_path):
 
 
 def test_unsupported_script_arguments_are_rejected_before_spawn(tmp_path):
-    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    manager = JobManager(jobs_dir=TEST_ROOT / "reject")
     with pytest.raises(ValueError, match="unsupported job argument"):
         manager.submit_job(
             script_path=str(PROJECT_ROOT / "scripts" / "utr5_generation.py"),
@@ -58,7 +59,7 @@ def test_unsupported_script_arguments_are_rejected_before_spawn(tmp_path):
 
 
 def test_script_result_json_is_returned_and_status_records_artifacts(tmp_path):
-    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    manager = JobManager(jobs_dir=TEST_ROOT / "result")
     script = tmp_path / "scripts" / "fake.py"
     script.parent.mkdir()
     script.write_text(
@@ -76,7 +77,7 @@ def test_script_result_json_is_returned_and_status_records_artifacts(tmp_path):
 
 
 def test_concurrent_jobs_always_reach_terminal_state(tmp_path):
-    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    manager = JobManager(jobs_dir=TEST_ROOT / "concurrent")
     script = tmp_path / "scripts" / "sleepy.py"
     script.parent.mkdir()
     script.write_text("import argparse,time\np=argparse.ArgumentParser();p.add_argument('--output_file');p.add_argument('--result_json');a=p.parse_args()\ntime.sleep(.2)\nopen(a.output_file,'w').write('ok')\nimport json;json.dump({'ok':1},open(a.result_json,'w'))\n")
@@ -86,7 +87,7 @@ def test_concurrent_jobs_always_reach_terminal_state(tmp_path):
 
 
 def test_real_project_script_job_returns_structured_result(tmp_path):
-    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    manager = JobManager(jobs_dir=TEST_ROOT / "real")
     job = manager.submit_job(
         str(PROJECT_ROOT / "scripts" / "utr5_generation.py"),
         {"utr_length": "short", "num_variants": 1, "device": "cpu"},
@@ -107,7 +108,7 @@ def test_real_project_script_job_returns_structured_result(tmp_path):
     ("utr3_prediction.py", ["UGUCCCCGGGUCUUCCGGUCCCCAAAGGGGU", "AAAUUUGGGUCCCAAUAAA"]),
 ])
 def test_real_prediction_batch_returns_structured_result(tmp_path, script, sequences):
-    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    manager = JobManager(jobs_dir=TEST_ROOT / f"batch-{script}")
     job = manager.submit_job(
         str(PROJECT_ROOT / "scripts" / script),
         {"sequences": sequences, "device": "cpu"},

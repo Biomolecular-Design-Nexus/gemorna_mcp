@@ -124,11 +124,14 @@ class JobManager:
                 metadata["result_file"] = str(job_dir / "result.json")
                 self._save_metadata(job_id, metadata)
                 with (job_dir / "job.log").open("w") as log:
+                    env = os.environ.copy()
+                    env["GEMORNA_OUTPUT_ROOT"] = str(self.jobs_dir)
                     process = subprocess.Popen(
                         command,
                         stdout=log,
                         stderr=subprocess.STDOUT,
                         cwd=str(script_path.parent.parent),
+                        env=env,
                     )
                     with self._lock:
                         self._running_jobs[job_id] = process
