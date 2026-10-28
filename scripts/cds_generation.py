@@ -7,10 +7,10 @@ Original Use Case: examples/use_case_1_cds_generation.py
 Dependencies Removed: Inlined vocabulary loading, simplified model interface
 
 Usage:
-    python scripts/cds_generation.py --input <input_file> --output <output_file>
+    python3 scripts/cds_generation.py --input_file <input_file> --output_file <output_file>
 
 Example:
-    python scripts/cds_generation.py --protein_seq MVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKQHDFFKSAMPEGYVQERTIF --output results/output.fasta
+    python3 scripts/cds_generation.py --protein_seq MVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKQHDFFKSAMPEGYVQERTIF --output_file results/output.fasta
 """
 
 # ==============================================================================

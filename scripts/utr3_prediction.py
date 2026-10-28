@@ -7,10 +7,10 @@ Original Use Case: examples/use_case_5_3utr_prediction.py
 Dependencies Removed: Inlined helper functions, simplified model interface
 
 Usage:
-    python scripts/utr3_prediction.py --sequence <sequence> --output <output_file>
+    python3 scripts/utr3_prediction.py --sequence <sequence> --output_file <output_file>
 
 Example:
-    python scripts/utr3_prediction.py --sequence TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC --output results/analysis.txt
+    python3 scripts/utr3_prediction.py --sequence TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC --output_file results/analysis.txt
 """
 
 # ==============================================================================

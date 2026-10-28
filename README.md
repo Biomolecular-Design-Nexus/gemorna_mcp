@@ -450,7 +450,7 @@ Analyze real sample sequences from the project:
 **Expected Results:**
 - **EGFP CDS**: ~720bp optimized coding sequence with improved codon usage
 - **5' UTR Analysis**: Translation efficiency ranging from 0.3-0.9 across samples
-- **3' UTR Analysis**: Stability scores with detected AATAAA signals and AU-rich elements
+- **3' UTR Analysis**: Model prediction score plus deterministic GC/AU and motif summaries
 - **Comparative Data**: Clear differences between short/medium/long UTR variants
 
 ### Example 4: Batch Processing Workflow

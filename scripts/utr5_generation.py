@@ -7,10 +7,10 @@ Original Use Case: examples/use_case_2_5utr_generation.py
 Dependencies Removed: Inlined vocabulary handling, simplified model interface
 
 Usage:
-    python scripts/utr5_generation.py --utr_length <length> --output <output_file>
+    python3 scripts/utr5_generation.py --utr_length <length> --output_file <output_file>
 
 Example:
-    python scripts/utr5_generation.py --utr_length short --output results/5utr.fasta
+    python3 scripts/utr5_generation.py --utr_length short --output_file results/5utr.fasta
 """
 
 # ==============================================================================

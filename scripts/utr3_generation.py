@@ -7,10 +7,10 @@ Original Use Case: examples/use_case_3_3utr_generation.py
 Dependencies Removed: Inlined vocabulary handling, simplified model interface
 
 Usage:
-    python scripts/utr3_generation.py --utr_length <length> --output <output_file>
+    python3 scripts/utr3_generation.py --utr_length <length> --output_file <output_file>
 
 Example:
-    python scripts/utr3_generation.py --utr_length medium --output results/3utr.fasta
+    python3 scripts/utr3_generation.py --utr_length medium --output_file results/3utr.fasta
 """
 
 # ==============================================================================

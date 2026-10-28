@@ -9,13 +9,13 @@
   "length_targets": {
     "short": 25,
     "medium": 50,
-    "long": 100
+    "long": 75
   },
   "valid_nucleotides": ["A", "C", "G", "T", "U", "N"],
   "_notes": {
     "device_options": ["auto", "cuda", "cpu"],
     "output_format_options": ["fasta"],
-    "length_categories": "short=~25nt, medium=~50nt, long=~100nt",
+    "length_categories": "short=~25nt, medium=~50nt, long=~75nt",
     "nucleotide_handling": "Script normalizes T to U for RNA sequences",
     "model_requirements": "Requires GEMORNA 5' UTR generation model checkpoint"
   }
