@@ -26,6 +26,14 @@ import json
 # Essential scientific packages
 import torch
 
+from lib.gemorna_adapter import (
+    describe_mode,
+    execution_capability as _adapter_capability,
+    parse_prediction as _parse_prediction,
+    read_sequences,
+    run_upstream,
+)
+
 # ==============================================================================
 # Configuration (extracted from use case)
 # ==============================================================================
@@ -80,6 +88,14 @@ def validate_sequence(seq: str) -> bool:
     seq = seq.upper().replace("T", "U")
     return all(base in valid_set for base in seq)
 
+
+def execution_capability(mode: str = "pred3") -> dict:
+    return _adapter_capability(mode)
+
+
+def parse_prediction(stdout: str) -> float:
+    return _parse_prediction(stdout)
+
 def save_analysis(analysis: Dict[str, Any], output_path: Path) -> None:
     """Save analysis results to text file."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -88,50 +104,6 @@ def save_analysis(analysis: Dict[str, Any], output_path: Path) -> None:
         f.write("=" * 25 + "\n")
         for key, value in analysis.items():
             f.write(f"{key}: {value}\n")
-
-def mock_model_prediction(sequence: str) -> Dict[str, Any]:
-    """Mock prediction function (replaces actual model call for demo)."""
-    # This simulates the prediction logic for 3' UTR analysis
-    base_score = 0.78  # Base prediction score for 3' UTR
-
-    # 3' UTR specific heuristics
-    gc_content = calculate_gc_content(sequence)
-    au_content = calculate_au_content(sequence)
-    length_factor = min(len(sequence) / 75.0, 1.0)  # Favor ~75nt length
-
-    # 3' UTRs typically have higher AU content than 5' UTRs
-    au_factor = au_content / 100.0  # Higher AU content is favorable
-    gc_factor = 1.0 - abs(gc_content - 50) / 100.0  # Favor ~50% GC for 3' UTR
-
-    prediction_score = base_score * length_factor * (0.6 * au_factor + 0.4 * gc_factor)
-    prediction_score = min(max(prediction_score, 0.0), 1.0)  # Clamp to [0,1]
-
-    # Calculate stability score (higher for 3' UTRs with good secondary structure)
-    stability_score = prediction_score * 1.1
-    stability_score = min(stability_score, 1.0)
-
-    # Check for regulatory elements
-    au_rich_count = count_au_rich_elements(sequence)
-    has_polya = has_polya_signal(sequence)
-
-    # Estimate mRNA half-life based on features
-    half_life = "Long" if stability_score > 0.7 and au_rich_count == 0 else "Medium" if au_rich_count <= 1 else "Short"
-
-    # Translation regulation strength
-    regulation_strength = "High" if au_rich_count > 0 or has_polya else "Medium" if prediction_score > 0.6 else "Low"
-
-    return {
-        'sequence': sequence,
-        'length': len(sequence),
-        'gc_content': gc_content,
-        'au_content': au_content,
-        'prediction_score': prediction_score,
-        'stability_score': stability_score,
-        'polyadenylation_signal': 'Present' if has_polya else 'Absent',
-        'au_rich_elements': au_rich_count,
-        'mrna_half_life': half_life,
-        'translation_regulation': regulation_strength
-    }
 
 # ==============================================================================
 # Core Function (main logic extracted from use case)
@@ -165,6 +137,7 @@ def run_utr3_prediction(
     """
     # Setup
     config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    allow_mock = bool(config.get("allow_mock", False))
 
     # Determine input sequences
     sequences = []
@@ -174,8 +147,7 @@ def run_utr3_prediction(
         input_path = Path(input_file)
         if not input_path.exists():
             raise FileNotFoundError(f"Input file not found: {input_path}")
-        with open(input_path, 'r') as f:
-            sequences = [line.strip() for line in f if line.strip()]
+        sequences = read_sequences(input_path)
     else:
         raise ValueError("Either sequence or input_file must be provided")
 
@@ -188,112 +160,107 @@ def run_utr3_prediction(
     else:
         device = torch.device(config["device"])
 
-    print(f"Using device: {device}")
+    print(f"Using device: {device}", file=sys.stderr)
+    capability = execution_capability("pred3")
+    mode = describe_mode(capability, allow_mock)
+    print(f"Execution mode: {mode}", file=sys.stderr)
 
-    # Change to repo directory for relative paths (needed for model loading)
-    original_dir = os.getcwd()
-    repo_dir = get_repo_path()
-    os.chdir(repo_dir)
+    # Process sequences
+    all_results = []
+    for i, seq in enumerate(sequences):
+        print(f"Analyzing sequence {i+1}/{len(sequences)}: {seq[:50]}{'...' if len(seq) > 50 else ''}", file=sys.stderr)
 
-    try:
-        # Load model checkpoint (in real implementation)
-        ckpt_path = Path(config["model_checkpoint"])
-        if not ckpt_path.exists():
-            print(f"Warning: Model checkpoint not found: {ckpt_path}")
-            print("Using mock prediction for demo...")
+        # Validate sequence
+        if not validate_sequence(seq):
+            raise ValueError(f'Sequence {i+1} contains invalid nucleotides: {seq}')
 
-        print(f"Model configuration: {config['model_checkpoint']}")
+        # Check length constraints
+        if len(seq) < config["min_sequence_length"]:
+            print(f"Warning: Sequence {i+1} is shorter than minimum length ({config['min_sequence_length']})", file=sys.stderr)
+        if len(seq) > config["max_sequence_length"]:
+            print(f"Warning: Sequence {i+1} is longer than maximum length ({config['max_sequence_length']})", file=sys.stderr)
 
-        # Process sequences
-        all_results = []
-        for i, seq in enumerate(sequences):
-            print(f"Analyzing sequence {i+1}/{len(sequences)}: {seq[:50]}{'...' if len(seq) > 50 else ''}")
-
-            # Validate sequence
-            if not validate_sequence(seq):
-                raise ValueError(f'Sequence {i+1} contains invalid nucleotides: {seq}')
-
-            # Check length constraints
-            if len(seq) < config["min_sequence_length"]:
-                print(f"Warning: Sequence {i+1} is shorter than minimum length ({config['min_sequence_length']})")
-            if len(seq) > config["max_sequence_length"]:
-                print(f"Warning: Sequence {i+1} is longer than maximum length ({config['max_sequence_length']})")
-
-            # Run prediction (using mock function for demo)
-            predicted_properties = mock_model_prediction(seq)
-
-            print(f"  Sequence length: {predicted_properties['length']} nucleotides")
-            print(f"  GC content: {predicted_properties['gc_content']:.1f}%")
-            print(f"  AU content: {predicted_properties['au_content']:.1f}%")
-            print(f"  Prediction score: {predicted_properties['prediction_score']:.3f}")
-            print(f"  Stability score: {predicted_properties['stability_score']:.3f}")
-            print(f"  Polyadenylation signal: {predicted_properties['polyadenylation_signal']}")
-            print(f"  AU-rich elements: {predicted_properties['au_rich_elements']}")
-            print(f"  mRNA half-life: {predicted_properties['mrna_half_life']}")
-            print(f"  Translation regulation: {predicted_properties['translation_regulation']}")
-
-            # Add sequence ID
-            predicted_properties['sequence_id'] = i + 1
-            all_results.append(predicted_properties)
-
-        # Save output if requested
-        output_path = None
-        if output_file:
-            if len(all_results) == 1:
-                # Single sequence
-                output_path = Path(original_dir) / output_file
-                save_analysis(all_results[0], output_path)
-            else:
-                # Multiple sequences - save individually
-                output_dir = Path(original_dir) / Path(output_file).stem
-                output_dir.mkdir(parents=True, exist_ok=True)
-                saved_files = []
-
-                for i, result in enumerate(all_results):
-                    output_path = output_dir / f"3utr_prediction_{i+1}.txt"
-                    save_analysis(result, output_path)
-                    saved_files.append(str(output_path))
-
-                output_path = saved_files
-
-            print(f"Results saved to: {output_path}")
-
-        # Calculate summary statistics for batch
-        if len(all_results) > 1:
-            scores = [r['prediction_score'] for r in all_results]
-            stability_scores = [r['stability_score'] for r in all_results]
-            long_halflife_count = sum(1 for r in all_results if r['mrna_half_life'] == 'Long')
-
-            summary_stats = {
-                "num_sequences": len(all_results),
-                "average_score": sum(scores) / len(scores),
-                "average_stability": sum(stability_scores) / len(stability_scores),
-                "best_score": max(scores),
-                "worst_score": min(scores),
-                "long_halflife_count": long_halflife_count
+        if capability["real_model_available"]:
+            predicted_properties = {
+                'sequence': seq,
+                'length': len(seq),
+                'gc_content': calculate_gc_content(seq),
+                'au_content': calculate_au_content(seq),
+                'polyadenylation_signal': 'Present' if has_polya_signal(seq) else 'Absent',
+                'au_rich_elements': count_au_rich_elements(seq),
             }
-            print(f"\nSummary for {len(all_results)} sequences:")
-            print(f"  Average prediction score: {summary_stats['average_score']:.3f}")
-            print(f"  Average stability score: {summary_stats['average_stability']:.3f}")
-            print(f"  Best score: {summary_stats['best_score']:.3f}")
-            print(f"  Worst score: {summary_stats['worst_score']:.3f}")
-            print(f"  Long half-life sequences: {summary_stats['long_halflife_count']}")
+            predicted_properties['prediction_score'] = parse_prediction(
+                run_upstream("pred3", sequence=seq.replace("T", "U"), device=str(device))
+            )
         else:
-            summary_stats = None
-
-        return {
-            "results": all_results,
-            "summary_stats": summary_stats,
-            "output_file": str(output_path) if output_path else None,
-            "metadata": {
-                "num_sequences": len(sequences),
-                "device": str(device),
-                "config": config
+            predicted_properties = {
+                'sequence': seq,
+                'length': len(seq),
+                'gc_content': calculate_gc_content(seq),
+                'au_content': calculate_au_content(seq),
+                'prediction_score': 0.0,
+                'mock': True,
             }
-        }
 
-    finally:
-        os.chdir(original_dir)
+        print(f"  Sequence length: {predicted_properties['length']} nucleotides", file=sys.stderr)
+        print(f"  GC content: {predicted_properties['gc_content']:.1f}%", file=sys.stderr)
+        print(f"  AU content: {predicted_properties['au_content']:.1f}%", file=sys.stderr)
+        print(f"  Prediction score: {predicted_properties['prediction_score']:.3f}", file=sys.stderr)
+
+        # Add sequence ID
+        predicted_properties['sequence_id'] = i + 1
+        all_results.append(predicted_properties)
+
+    # Save output if requested
+    output_path = None
+    if output_file:
+        if len(all_results) == 1:
+            # Single sequence
+            output_path = Path(original_dir) / output_file
+            save_analysis(all_results[0], output_path)
+        else:
+            # Multiple sequences - save individually
+            output_dir = Path(original_dir) / Path(output_file).stem
+            output_dir.mkdir(parents=True, exist_ok=True)
+            saved_files = []
+
+            for i, result in enumerate(all_results):
+                output_path = output_dir / f"3utr_prediction_{i+1}.txt"
+                save_analysis(result, output_path)
+                saved_files.append(str(output_path))
+
+            output_path = saved_files
+
+        print(f"Results saved to: {output_path}", file=sys.stderr)
+
+    # Calculate summary statistics for batch
+    if len(all_results) > 1:
+        scores = [r['prediction_score'] for r in all_results]
+        summary_stats = {
+            "num_sequences": len(all_results),
+            "average_score": sum(scores) / len(scores),
+            "best_score": max(scores),
+            "worst_score": min(scores)
+        }
+        print(f"\nSummary for {len(all_results)} sequences:", file=sys.stderr)
+        print(f"  Average prediction score: {summary_stats['average_score']:.3f}", file=sys.stderr)
+        print(f"  Best score: {summary_stats['best_score']:.3f}", file=sys.stderr)
+        print(f"  Worst score: {summary_stats['worst_score']:.3f}", file=sys.stderr)
+    else:
+        summary_stats = None
+
+    return {
+        "results": all_results,
+        "summary_stats": summary_stats,
+        "output_file": str(output_path) if output_path else None,
+        "metadata": {
+            "num_sequences": len(sequences),
+            "device": str(device),
+                "execution_mode": mode,
+                "mock_used": mode == "mock_explicit",
+            "config": config
+        }
+    }
 
 # ==============================================================================
 # CLI Interface
@@ -340,15 +307,15 @@ def main():
             **kwargs
         )
 
-        print(f"\n✅ 3' UTR prediction completed successfully!")
-        print(f"   Analyzed {result['metadata']['num_sequences']} sequence(s)")
+        print(f"\n✅ 3' UTR prediction completed successfully!", file=sys.stderr)
+        print(f"   Analyzed {result['metadata']['num_sequences']} sequence(s)", file=sys.stderr)
         if result['output_file']:
-            print(f"   Results saved to: {result['output_file']}")
+            print(f"   Results saved to: {result['output_file']}", file=sys.stderr)
 
         return result
 
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"❌ Error: {e}", file=sys.stderr)
         sys.exit(1)
 
 if __name__ == '__main__':

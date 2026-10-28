@@ -28,6 +28,12 @@ import pickle
 import torch
 import platform
 
+from lib.gemorna_adapter import (
+    describe_mode,
+    execution_capability as _adapter_capability,
+    generate_variants,
+)
+
 # ==============================================================================
 # Configuration (extracted from use case)
 # ==============================================================================
@@ -86,8 +92,8 @@ def get_platform_module():
             raise RuntimeError(f"Unsupported OS: {platform.system()}")
         return platform_module
     except ImportError as e:
-        print(f"Warning: Could not import platform module: {e}")
-        print("Continuing with limited functionality...")
+        print(f"Warning: Could not import platform module: {e}", file=sys.stderr)
+        print("Continuing with limited functionality...", file=sys.stderr)
         return None
 
 def generate_mock_3utr(utr_length: str) -> str:
@@ -98,6 +104,10 @@ def generate_mock_3utr(utr_length: str) -> str:
         return "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTC"
     else:  # long
         return "TGTCCCCGGGTCTTCCAACGGACTGGCGTTGCCCCGGTTCACTGGGGACTGCCCTTGGGGTCTCGCTCACCTTCGGCTAGCTAGCTCGATCGATCGTAGCTAGCTAG"
+
+
+def execution_capability(mode: str = "3utr") -> dict:
+    return _adapter_capability(mode)
 
 # ==============================================================================
 # Core Function (main logic extracted from use case)
@@ -131,6 +141,8 @@ def run_utr3_generation(
     """
     # Setup
     config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    allow_mock = bool(config.get("allow_mock", False))
+    original_dir = Path.cwd()
 
     # Validate parameters
     if utr_length not in config["valid_lengths"]:
@@ -145,88 +157,59 @@ def run_utr3_generation(
     else:
         device = torch.device(config["device"])
 
-    print(f"Using device: {device}")
+    print(f"Using device: {device}", file=sys.stderr)
+    capability = execution_capability("3utr")
+    mode = describe_mode(capability, allow_mock)
+    print(f"Execution mode: {mode}", file=sys.stderr)
 
-    # Change to repo directory for relative paths (needed for model loading)
-    original_dir = os.getcwd()
-    repo_dir = get_repo_path()
-    os.chdir(repo_dir)
+    if capability["real_model_available"]:
+        generated = generate_variants("3utr", num_variants=num_variants, utr_length=utr_length, device=str(device))
+    else:
+        generated = [generate_mock_3utr(utr_length) for _ in range(num_variants)]
 
-    try:
-        # Set locale encoding (required by repo)
-        set_locale_encoding()
-
-        # Load platform-specific modules (lazy loading)
-        get_platform_module()
-
-        # Load model checkpoint
-        ckpt_path = Path(config["model_checkpoint"])
-        if not ckpt_path.exists():
-            raise FileNotFoundError(f"Model checkpoint not found: {ckpt_path}")
-
-        print(f"Loading model from: {ckpt_path}")
-
-        # Generate variants
-        all_results = []
-        for i in range(num_variants):
-            print(f"Generating variant {i+1}/{num_variants} for {utr_length} 3' UTR...")
-
-            # Generate 3' UTR (simplified for demo - in real implementation, this would call actual model)
-            generated_3utr = generate_mock_3utr(utr_length)
-
-            # Calculate properties
-            result = {
-                'utr_length': utr_length,
-                'variant_id': i + 1,
-                'generated_3utr': generated_3utr,
-                'length': len(generated_3utr),
-                'gc_content': calculate_gc_content(generated_3utr),
-                'target_length': config["length_targets"][utr_length]
-            }
-
-            print(f"  Generated 3' UTR length: {result['length']} nucleotides")
-            print(f"  GC content: {result['gc_content']:.1f}%")
-
-            all_results.append(result)
-
-        # Save output if requested
-        output_path = None
-        if output_file:
-            if num_variants == 1:
-                # Single variant
-                result = all_results[0]
-                output_path = Path(original_dir) / output_file
-                description = f"3UTR_generated_{result['utr_length']}"
-                save_fasta(result['generated_3utr'], description, output_path)
-            else:
-                # Multiple variants - save individually
-                output_dir = Path(original_dir) / Path(output_file).stem
-                output_dir.mkdir(parents=True, exist_ok=True)
-                saved_files = []
-
-                for result in all_results:
-                    output_path = output_dir / f"3utr_{result['utr_length']}_variant_{result['variant_id']}.fasta"
-                    description = f"3UTR_{result['utr_length']}_variant_{result['variant_id']}"
-                    save_fasta(result['generated_3utr'], description, output_path)
-                    saved_files.append(str(output_path))
-
-                output_path = saved_files
-
-            print(f"Results saved to: {output_path}")
-
-        return {
-            "results": all_results,
-            "output_file": str(output_path) if output_path else None,
-            "metadata": {
-                "utr_length": utr_length,
-                "num_variants": num_variants,
-                "device": str(device),
-                "config": config
-            }
+    all_results = []
+    for i, generated_3utr in enumerate(generated):
+        print(f"Generating variant {i+1}/{num_variants} for {utr_length} 3' UTR...", file=sys.stderr)
+        result = {
+            'utr_length': utr_length,
+            'variant_id': i + 1,
+            'generated_3utr': generated_3utr,
+            'length': len(generated_3utr),
+            'gc_content': calculate_gc_content(generated_3utr),
+            'target_length': config["length_targets"][utr_length]
         }
+        print(f"  Generated 3' UTR length: {result['length']} nucleotides", file=sys.stderr)
+        print(f"  GC content: {result['gc_content']:.1f}%", file=sys.stderr)
+        all_results.append(result)
 
-    finally:
-        os.chdir(original_dir)
+    output_path = None
+    if output_file:
+        if num_variants == 1:
+            output_path = Path(original_dir) / output_file
+            save_fasta(all_results[0]['generated_3utr'], f"3UTR_generated_{utr_length}", output_path)
+        else:
+            output_dir = Path(original_dir) / Path(output_file).stem
+            output_dir.mkdir(parents=True, exist_ok=True)
+            saved_files = []
+            for result in all_results:
+                output_path = output_dir / f"3utr_{utr_length}_variant_{result['variant_id']}.fasta"
+                save_fasta(result['generated_3utr'], f"3UTR_{utr_length}_variant_{result['variant_id']}", output_path)
+                saved_files.append(str(output_path))
+            output_path = saved_files
+        print(f"Results saved to: {output_path}", file=sys.stderr)
+
+    return {
+        "results": all_results,
+        "output_file": str(output_path) if output_path else None,
+        "metadata": {
+            "utr_length": utr_length,
+            "num_variants": num_variants,
+            "device": str(device),
+            "execution_mode": mode,
+            "mock_used": mode == "mock_explicit",
+            "config": config
+        }
+    }
 
 # ==============================================================================
 # CLI Interface
@@ -274,15 +257,15 @@ def main():
             **kwargs
         )
 
-        print(f"\n✅ 3' UTR generation completed successfully!")
-        print(f"   Generated {result['metadata']['num_variants']} variant(s) of {result['metadata']['utr_length']} UTR")
+        print(f"\n✅ 3' UTR generation completed successfully!", file=sys.stderr)
+        print(f"   Generated {result['metadata']['num_variants']} variant(s) of {result['metadata']['utr_length']} UTR", file=sys.stderr)
         if result['output_file']:
-            print(f"   Output saved to: {result['output_file']}")
+            print(f"   Output saved to: {result['output_file']}", file=sys.stderr)
 
         return result
 
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"❌ Error: {e}", file=sys.stderr)
         sys.exit(1)
 
 if __name__ == '__main__':

@@ -26,6 +26,14 @@ import json
 # Essential scientific packages
 import torch
 
+from lib.gemorna_adapter import (
+    describe_mode,
+    execution_capability as _adapter_capability,
+    parse_prediction as _parse_prediction,
+    read_sequences,
+    run_upstream,
+)
+
 # ==============================================================================
 # Configuration (extracted from use case)
 # ==============================================================================
@@ -73,6 +81,14 @@ def scale_prediction(pred: float) -> float:
     mean, std = 5.19937892, 1.40592675
     return pred * std + mean
 
+
+def execution_capability(mode: str = "pred5") -> dict:
+    return _adapter_capability(mode)
+
+
+def parse_prediction(stdout: str) -> float:
+    return _parse_prediction(stdout)
+
 def save_analysis(analysis: Dict[str, Any], output_path: Path) -> None:
     """Save analysis results to text file."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -81,29 +97,6 @@ def save_analysis(analysis: Dict[str, Any], output_path: Path) -> None:
         f.write("=" * 25 + "\n")
         for key, value in analysis.items():
             f.write(f"{key}: {value}\n")
-
-def mock_model_prediction(sequence: str) -> Dict[str, Any]:
-    """Mock prediction function (replaces actual model call for demo)."""
-    # This simulates the prediction logic from the original script
-    base_score = 0.85  # Base prediction score
-
-    # Simple heuristics based on sequence properties (for demo)
-    gc_content = calculate_gc_content(sequence)
-    length_factor = min(len(sequence) / 25.0, 1.0)  # Favor ~25nt length
-    gc_factor = 1.0 - abs(gc_content - 40) / 100.0  # Favor ~40% GC
-
-    prediction_score = base_score * length_factor * gc_factor
-    prediction_score = min(max(prediction_score, 0.0), 1.0)  # Clamp to [0,1]
-
-    return {
-        'sequence': sequence,
-        'length': len(sequence),
-        'gc_content': gc_content,
-        'prediction_score': prediction_score,
-        'translation_efficiency': 'High' if prediction_score > 0.7 else 'Medium' if prediction_score > 0.4 else 'Low',
-        'stability_score': prediction_score * 0.9,  # Simulated stability
-        'ribosome_binding_strength': 'Strong' if prediction_score > 0.6 else 'Weak'
-    }
 
 # ==============================================================================
 # Core Function (main logic extracted from use case)
@@ -137,6 +130,7 @@ def run_utr5_prediction(
     """
     # Setup
     config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    allow_mock = bool(config.get("allow_mock", False))
 
     # Determine input sequences
     sequences = []
@@ -146,8 +140,7 @@ def run_utr5_prediction(
         input_path = Path(input_file)
         if not input_path.exists():
             raise FileNotFoundError(f"Input file not found: {input_path}")
-        with open(input_path, 'r') as f:
-            sequences = [line.strip() for line in f if line.strip()]
+        sequences = read_sequences(input_path)
     else:
         raise ValueError("Either sequence or input_file must be provided")
 
@@ -160,105 +153,102 @@ def run_utr5_prediction(
     else:
         device = torch.device(config["device"])
 
-    print(f"Using device: {device}")
+    print(f"Using device: {device}", file=sys.stderr)
+    capability = execution_capability("pred5")
+    mode = describe_mode(capability, allow_mock)
+    print(f"Execution mode: {mode}", file=sys.stderr)
 
-    # Change to repo directory for relative paths (needed for model loading)
-    original_dir = os.getcwd()
-    repo_dir = get_repo_path()
-    os.chdir(repo_dir)
+    # Process sequences
+    all_results = []
+    for i, seq in enumerate(sequences):
+        print(f"Analyzing sequence {i+1}/{len(sequences)}: {seq}", file=sys.stderr)
 
-    try:
-        # Load model checkpoint (in real implementation)
-        ckpt_path = Path(config["model_checkpoint"])
-        if not ckpt_path.exists():
-            print(f"Warning: Model checkpoint not found: {ckpt_path}")
-            print("Using mock prediction for demo...")
+        # Validate sequence
+        if not validate_sequence(seq):
+            raise ValueError(f'Sequence {i+1} contains invalid nucleotides: {seq}')
 
-        print(f"Model configuration: {config['model_checkpoint']}")
+        # Check length constraints
+        if len(seq) < config["min_sequence_length"]:
+            print(f"Warning: Sequence {i+1} is shorter than minimum length ({config['min_sequence_length']})", file=sys.stderr)
+        if len(seq) > config["max_sequence_length"]:
+            print(f"Warning: Sequence {i+1} is longer than maximum length ({config['max_sequence_length']})", file=sys.stderr)
 
-        # Process sequences
-        all_results = []
-        for i, seq in enumerate(sequences):
-            print(f"Analyzing sequence {i+1}/{len(sequences)}: {seq}")
-
-            # Validate sequence
-            if not validate_sequence(seq):
-                raise ValueError(f'Sequence {i+1} contains invalid nucleotides: {seq}')
-
-            # Check length constraints
-            if len(seq) < config["min_sequence_length"]:
-                print(f"Warning: Sequence {i+1} is shorter than minimum length ({config['min_sequence_length']})")
-            if len(seq) > config["max_sequence_length"]:
-                print(f"Warning: Sequence {i+1} is longer than maximum length ({config['max_sequence_length']})")
-
-            # Run prediction (using mock function for demo)
-            # In real implementation, this would use the actual GEMORNA model
-            predicted_properties = mock_model_prediction(seq)
-
-            print(f"  Sequence length: {predicted_properties['length']} nucleotides")
-            print(f"  GC content: {predicted_properties['gc_content']:.1f}%")
-            print(f"  Prediction score: {predicted_properties['prediction_score']:.3f}")
-            print(f"  Translation efficiency: {predicted_properties['translation_efficiency']}")
-            print(f"  Stability score: {predicted_properties['stability_score']:.3f}")
-            print(f"  Ribosome binding: {predicted_properties['ribosome_binding_strength']}")
-
-            # Add sequence ID
-            predicted_properties['sequence_id'] = i + 1
-            all_results.append(predicted_properties)
-
-        # Save output if requested
-        output_path = None
-        if output_file:
-            if len(all_results) == 1:
-                # Single sequence
-                output_path = Path(original_dir) / output_file
-                save_analysis(all_results[0], output_path)
-            else:
-                # Multiple sequences - save individually
-                output_dir = Path(original_dir) / Path(output_file).stem
-                output_dir.mkdir(parents=True, exist_ok=True)
-                saved_files = []
-
-                for i, result in enumerate(all_results):
-                    output_path = output_dir / f"5utr_prediction_{i+1}.txt"
-                    save_analysis(result, output_path)
-                    saved_files.append(str(output_path))
-
-                output_path = saved_files
-
-            print(f"Results saved to: {output_path}")
-
-        # Calculate summary statistics for batch
-        if len(all_results) > 1:
-            scores = [r['prediction_score'] for r in all_results]
-            summary_stats = {
-                "num_sequences": len(all_results),
-                "average_score": sum(scores) / len(scores),
-                "best_score": max(scores),
-                "worst_score": min(scores),
-                "high_efficiency_count": sum(1 for r in all_results if r['translation_efficiency'] == 'High')
+        if capability["real_model_available"]:
+            predicted_properties = {
+                'sequence': seq,
+                'length': len(seq),
+                'gc_content': calculate_gc_content(seq),
             }
-            print(f"\nSummary for {len(all_results)} sequences:")
-            print(f"  Average prediction score: {summary_stats['average_score']:.3f}")
-            print(f"  Best score: {summary_stats['best_score']:.3f}")
-            print(f"  Worst score: {summary_stats['worst_score']:.3f}")
-            print(f"  High efficiency sequences: {summary_stats['high_efficiency_count']}")
+            predicted_properties['prediction_score'] = parse_prediction(
+                run_upstream("pred5", sequence=seq.replace("T", "U"), device=str(device))
+            )
         else:
-            summary_stats = None
-
-        return {
-            "results": all_results,
-            "summary_stats": summary_stats,
-            "output_file": str(output_path) if output_path else None,
-            "metadata": {
-                "num_sequences": len(sequences),
-                "device": str(device),
-                "config": config
+            predicted_properties = {
+                'sequence': seq,
+                'length': len(seq),
+                'gc_content': calculate_gc_content(seq),
+                'prediction_score': 0.0,
+                'mock': True,
             }
-        }
 
-    finally:
-        os.chdir(original_dir)
+        print(f"  Sequence length: {predicted_properties['length']} nucleotides", file=sys.stderr)
+        print(f"  GC content: {predicted_properties['gc_content']:.1f}%", file=sys.stderr)
+        print(f"  Prediction score: {predicted_properties['prediction_score']:.3f}", file=sys.stderr)
+
+        # Add sequence ID
+        predicted_properties['sequence_id'] = i + 1
+        all_results.append(predicted_properties)
+
+    # Save output if requested
+    output_path = None
+    if output_file:
+        if len(all_results) == 1:
+            # Single sequence
+            output_path = Path(original_dir) / output_file
+            save_analysis(all_results[0], output_path)
+        else:
+            # Multiple sequences - save individually
+            output_dir = Path(original_dir) / Path(output_file).stem
+            output_dir.mkdir(parents=True, exist_ok=True)
+            saved_files = []
+
+            for i, result in enumerate(all_results):
+                output_path = output_dir / f"5utr_prediction_{i+1}.txt"
+                save_analysis(result, output_path)
+                saved_files.append(str(output_path))
+
+            output_path = saved_files
+
+        print(f"Results saved to: {output_path}", file=sys.stderr)
+
+    # Calculate summary statistics for batch
+    if len(all_results) > 1:
+        scores = [r['prediction_score'] for r in all_results]
+        summary_stats = {
+            "num_sequences": len(all_results),
+            "average_score": sum(scores) / len(scores),
+            "best_score": max(scores),
+            "worst_score": min(scores)
+        }
+        print(f"\nSummary for {len(all_results)} sequences:", file=sys.stderr)
+        print(f"  Average prediction score: {summary_stats['average_score']:.3f}", file=sys.stderr)
+        print(f"  Best score: {summary_stats['best_score']:.3f}", file=sys.stderr)
+        print(f"  Worst score: {summary_stats['worst_score']:.3f}", file=sys.stderr)
+    else:
+        summary_stats = None
+
+    return {
+        "results": all_results,
+        "summary_stats": summary_stats,
+        "output_file": str(output_path) if output_path else None,
+        "metadata": {
+            "num_sequences": len(sequences),
+            "device": str(device),
+                "execution_mode": mode,
+                "mock_used": mode == "mock_explicit",
+            "config": config
+        }
+    }
 
 # ==============================================================================
 # CLI Interface
@@ -305,15 +295,15 @@ def main():
             **kwargs
         )
 
-        print(f"\n✅ 5' UTR prediction completed successfully!")
-        print(f"   Analyzed {result['metadata']['num_sequences']} sequence(s)")
+        print(f"\n✅ 5' UTR prediction completed successfully!", file=sys.stderr)
+        print(f"   Analyzed {result['metadata']['num_sequences']} sequence(s)", file=sys.stderr)
         if result['output_file']:
-            print(f"   Results saved to: {result['output_file']}")
+            print(f"   Results saved to: {result['output_file']}", file=sys.stderr)
 
         return result
 
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"❌ Error: {e}", file=sys.stderr)
         sys.exit(1)
 
 if __name__ == '__main__':

@@ -28,6 +28,15 @@ import pickle
 import torch
 import platform
 
+from lib.gemorna_adapter import (
+    describe_mode,
+    execution_capability as _adapter_capability,
+    parse_generated_sequence,
+    read_sequences,
+    run_upstream,
+    validate_cds_for_protein as _validate_cds_for_protein,
+)
+
 # ==============================================================================
 # Configuration (extracted from use case)
 # ==============================================================================
@@ -80,6 +89,15 @@ def set_locale_encoding():
         return "UTF-8"
     locale.getpreferredencoding = getpreferredencoding
 
+
+def execution_capability(mode: str = "cds") -> dict:
+    return _adapter_capability(mode)
+
+
+def validate_cds_for_protein(cds: str, protein: str) -> bool:
+    """Return whether a generated CDS is a valid coding sequence for the protein."""
+    return _validate_cds_for_protein(cds, protein)
+
 def get_platform_module():
     """Get platform-specific shared module. Lazy loading to minimize startup."""
     repo_path = get_repo_path() / "src"
@@ -95,8 +113,8 @@ def get_platform_module():
             raise RuntimeError(f"Unsupported OS: {platform.system()}")
         return platform_module
     except ImportError as e:
-        print(f"Warning: Could not import platform module: {e}")
-        print("Continuing with limited functionality...")
+        print(f"Warning: Could not import platform module: {e}", file=sys.stderr)
+        print("Continuing with limited functionality...", file=sys.stderr)
         return None
 
 # ==============================================================================
@@ -131,6 +149,7 @@ def run_cds_generation(
     """
     # Setup
     config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    allow_mock = bool(config.get("allow_mock", False))
 
     # Determine input sequences
     sequences = []
@@ -140,8 +159,7 @@ def run_cds_generation(
         input_path = Path(input_file)
         if not input_path.exists():
             raise FileNotFoundError(f"Input file not found: {input_path}")
-        with open(input_path, 'r') as f:
-            sequences = [line.strip() for line in f if line.strip()]
+        sequences = read_sequences(input_path)
     else:
         raise ValueError("Either protein_seq or input_file must be provided")
 
@@ -154,66 +172,42 @@ def run_cds_generation(
     else:
         device = torch.device(config["device"])
 
-    print(f"Using device: {device}")
+    print(f"Using device: {device}", file=sys.stderr)
 
     # Change to repo directory for relative paths (needed for model loading)
     original_dir = os.getcwd()
-    repo_dir = get_repo_path()
-    os.chdir(repo_dir)
 
     try:
-        # Set locale encoding (required by repo)
-        set_locale_encoding()
-
-        # Load platform-specific modules (lazy loading)
-        platform_module = get_platform_module()
-
-        # Load vocabularies (with fallback)
-        prot_vocab_path = Path(config["prot_vocab_path"])
-        cds_vocab_path = Path(config["cds_vocab_path"])
-
-        if prot_vocab_path.exists() and cds_vocab_path.exists():
-            try:
-                prot_vocab = load_vocabulary(prot_vocab_path)
-                cds_vocab = load_vocabulary(cds_vocab_path)
-                print(f"Loaded vocabularies: prot={len(prot_vocab)}, cds={len(cds_vocab)}")
-            except Exception as e:
-                print(f"Warning: Could not load vocabularies: {e}")
-                print("Using mock vocabs for demo...")
-                prot_vocab = cds_vocab = None
-        else:
-            print(f"Warning: Vocabulary files not found")
-            print("Using mock vocabs for demo...")
-            prot_vocab = cds_vocab = None
-
-        # Load model checkpoint (with fallback)
-        ckpt_path = Path(config["model_checkpoint"])
-        if ckpt_path.exists():
-            try:
-                print(f"Model checkpoint found: {ckpt_path}")
-                # In actual implementation, model would be loaded here
-            except Exception as e:
-                print(f"Warning: Could not load model: {e}")
-                print("Using mock model for demo...")
-        else:
-            print(f"Warning: Model checkpoint not found: {ckpt_path}")
-            print("Using mock model for demo...")
+        capability = execution_capability("cds")
+        mode = describe_mode(capability, allow_mock)
+        print(f"Execution mode: {mode}", file=sys.stderr)
 
         # Process sequences
         all_results = []
         for i, seq in enumerate(sequences):
-            print(f"Processing sequence {i+1}/{len(sequences)}: {seq[:50]}{'...' if len(seq) > 50 else ''}")
+            print(f"Processing sequence {i+1}/{len(sequences)}: {seq[:50]}{'...' if len(seq) > 50 else ''}", file=sys.stderr)
 
             # Validate sequence
             if has_noncanonical(seq):
                 raise ValueError(f'Protein sequence {i+1} contains non-canonical amino acid characters: {seq}')
 
             if len(seq) > config["max_protein_length"]:
-                print(f"Warning: Sequence {i+1} length ({len(seq)}) exceeds max length ({config['max_protein_length']})")
+                print(f"Warning: Sequence {i+1} length ({len(seq)}) exceeds max length ({config['max_protein_length']})", file=sys.stderr)
 
-            # Generate CDS (simplified for demo - in real implementation, this would call actual model)
-            # This is where the actual GEMORNA model would be called
-            generated_cds = "ATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGA"
+            if capability["real_model_available"]:
+                upstream_stdout = run_upstream("cds", protein_seq=seq, device=str(device))
+                generated_cds = parse_generated_sequence("cds", upstream_stdout)
+                if not validate_cds_for_protein(generated_cds, seq):
+                    raise ValueError(
+                        "upstream CDS failed biological invariants: "
+                        f"length={len(generated_cds)}, protein_length={len(seq)}"
+                    )
+            else:
+                generated_cds = "ATGGTATCCAAGGGTGAGGAACTGTTTACCGGCGTGGTTCCCATCCTGGTGGAACTGGACGGCGACGTGAACCACAAGTTTTCCGTGTCCGGCGAGGGGGA"
+                if not validate_cds_for_protein(generated_cds, seq):
+                    raise RuntimeError(
+                        "explicit mock CDS is not a valid coding sequence for this protein"
+                    )
 
             # Calculate properties
             result = {
@@ -224,8 +218,8 @@ def run_cds_generation(
                 'sequence_id': i + 1
             }
 
-            print(f"  Generated CDS length: {result['length']} nucleotides")
-            print(f"  GC content: {result['gc_content']:.1f}%")
+            print(f"  Generated CDS length: {result['length']} nucleotides", file=sys.stderr)
+            print(f"  GC content: {result['gc_content']:.1f}%", file=sys.stderr)
 
             all_results.append(result)
 
@@ -252,7 +246,7 @@ def run_cds_generation(
 
                 output_path = saved_files
 
-            print(f"Results saved to: {output_path}")
+            print(f"Results saved to: {output_path}", file=sys.stderr)
 
         return {
             "results": all_results,
@@ -260,6 +254,8 @@ def run_cds_generation(
             "metadata": {
                 "num_sequences": len(sequences),
                 "device": str(device),
+                "execution_mode": mode,
+                "mock_used": mode == "mock_explicit",
                 "config": config
             }
         }
@@ -312,15 +308,15 @@ def main():
             **kwargs
         )
 
-        print(f"\n✅ CDS generation completed successfully!")
-        print(f"   Processed {result['metadata']['num_sequences']} sequence(s)")
+        print(f"\n✅ CDS generation completed successfully!", file=sys.stderr)
+        print(f"   Processed {result['metadata']['num_sequences']} sequence(s)", file=sys.stderr)
         if result['output_file']:
-            print(f"   Output saved to: {result['output_file']}")
+            print(f"   Output saved to: {result['output_file']}", file=sys.stderr)
 
         return result
 
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"❌ Error: {e}", file=sys.stderr)
         sys.exit(1)
 
 if __name__ == '__main__':
