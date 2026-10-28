@@ -121,6 +121,28 @@ def test_real_prediction_batch_returns_structured_result(tmp_path, script, seque
     assert len(result["result"]["results"]) == 2
 
 
+def test_same_named_batch_jobs_have_isolated_output_directories():
+    manager = JobManager(jobs_dir=TEST_ROOT / "isolation")
+    script = PROJECT_ROOT / "scripts" / "cds_generation.py"
+    args = {"protein_sequences": ["MVSK", "MALW"], "device": "cpu"}
+    first = manager.submit_job(str(script), args, "first")
+    second = manager.submit_job(str(script), args, "second")
+    first_status, _ = wait_terminal(manager, first["job_id"], timeout=60)
+    second_status, _ = wait_terminal(manager, second["job_id"], timeout=60)
+    assert first_status["status"] == "completed"
+    assert second_status["status"] == "completed"
+    first_result = manager.get_job_result(first["job_id"])["result"]
+    second_result = manager.get_job_result(second["job_id"])["result"]
+    first_dir = manager.jobs_dir / first["job_id"]
+    second_dir = manager.jobs_dir / second["job_id"]
+    for path in first_result["output_file"]:
+        assert Path(path).resolve().is_relative_to(first_dir)
+        assert Path(path).is_file()
+    for path in second_result["output_file"]:
+        assert Path(path).resolve().is_relative_to(second_dir)
+        assert Path(path).is_file()
+
+
 def test_server_submit_tools_do_not_forward_output_dir(monkeypatch, tmp_path):
     sys.path.insert(0, str(SRC))
     import server
@@ -149,3 +171,17 @@ def test_server_preserves_batch_sequence_lists(monkeypatch):
         protein_sequences=["MVSKGEEL", "MALWMRLL"]
     )
     assert captured["protein_sequences"] == ["MVSKGEEL", "MALWMRLL"]
+
+
+@pytest.mark.parametrize("tool_name,file_key,arg_key", [
+    ("submit_cds_generation", "protein_file", "protein_sequences"),
+    ("submit_utr5_prediction", "utr5_file", "sequences"),
+    ("submit_utr3_prediction", "utr3_file", "sequences"),
+])
+def test_submit_file_input_is_callable_without_list_argument(tool_name, file_key, arg_key):
+    sys.path.insert(0, str(SRC))
+    import server
+    tool = server.mcp._tool_manager._tools[tool_name]
+    schema = tool.parameters
+    assert arg_key not in schema.get("required", [])
+    assert "input_file" in schema["properties"]

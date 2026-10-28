@@ -235,7 +235,7 @@ def run_cds_generation(
                 save_fasta(result['generated_cds'], description, output_path)
             else:
                 # Multiple sequences - save individually
-                output_dir = resolve_output_path(Path(output_file).stem)
+                output_dir = resolve_output_path(output_file).parent / Path(output_file).stem
                 output_dir.mkdir(parents=True, exist_ok=True)
                 saved_files = []
 

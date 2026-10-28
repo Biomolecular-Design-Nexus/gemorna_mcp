@@ -330,7 +330,7 @@ def predict_utr3_properties(
 
 @mcp.tool()
 def submit_cds_generation(
-    protein_sequences: List[str],
+    protein_sequences: Optional[List[str]] = None,
     input_file: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
@@ -356,6 +356,11 @@ def submit_cds_generation(
         submit_cds_generation(protein_sequences=["MVSKGEEL", "MALWMRLL"], job_name="batch_cds")
     """
     script_path = get_script_path("cds_generation.py")
+
+    if not protein_sequences and not input_file:
+        return {"status": "error", "error": "Either protein_sequences or input_file is required"}
+    if protein_sequences and input_file:
+        return {"status": "error", "error": "Provide protein_sequences or input_file, not both"}
 
     # Convert list to file for batch processing
     if protein_sequences:
@@ -447,7 +452,7 @@ def submit_utr3_generation(
 
 @mcp.tool()
 def submit_utr5_prediction(
-    sequences: List[str],
+    sequences: Optional[List[str]] = None,
     input_file: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
@@ -474,6 +479,11 @@ def submit_utr5_prediction(
     """
     script_path = get_script_path("utr5_prediction.py")
 
+    if not sequences and not input_file:
+        return {"status": "error", "error": "Either sequences or input_file is required"}
+    if sequences and input_file:
+        return {"status": "error", "error": "Provide sequences or input_file, not both"}
+
     # Convert list to file for batch processing
     if sequences:
         args = {"sequences": sequences}
@@ -492,7 +502,7 @@ def submit_utr5_prediction(
 
 @mcp.tool()
 def submit_utr3_prediction(
-    sequences: List[str],
+    sequences: Optional[List[str]] = None,
     input_file: Optional[str] = None,
     device: str = "auto",
     job_name: Optional[str] = None
@@ -518,6 +528,11 @@ def submit_utr3_prediction(
         submit_utr3_prediction(sequences=["TGTCCCCGGGTCTTCC", "AAAUUUGGGTCCC"])
     """
     script_path = get_script_path("utr3_prediction.py")
+
+    if not sequences and not input_file:
+        return {"status": "error", "error": "Either sequences or input_file is required"}
+    if sequences and input_file:
+        return {"status": "error", "error": "Provide sequences or input_file, not both"}
 
     # Convert list to file for batch processing
     if sequences:
