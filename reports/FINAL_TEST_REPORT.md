@@ -1,5 +1,11 @@
 # GEMORNA MCP Server Integration Test Report
 
+> **SUPERSEDED — INVALID EVIDENCE (2026-10-28).**
+> This report's 100%/23-of-23 claim was produced by a harness that recorded
+> failed jobs as passed. The original text is retained only for traceability.
+> Current regression evidence is under `tests/regression/`; do not treat the
+> historical pass-rate or production-readiness statements below as current.
+
 ## Executive Summary
 
 **Test Date**: December 25, 2025

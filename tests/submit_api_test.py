@@ -87,6 +87,10 @@ def test_submit_cds_generation():
         print(f"  Final status: {status_result.get('status', 'unknown')}")
         print(f"  Result keys: {list(final_result.keys())}")
 
+        if status_result.get("status") != "completed":
+            return False, f"Job did not complete: {status_result}"
+        if final_result.get("status") != "success":
+            return False, f"Job result failed: {final_result}"
         return True, final_result
 
     except Exception as e:
@@ -108,11 +112,18 @@ def test_submit_utr5_generation():
         job_id = result["job_id"]
         print(f"  Submitted UTR5 job with ID: {job_id}")
 
-        # Quick status check
         status_tool = mcp._tool_manager._tools["get_job_status"]
-        status_result = status_tool.fn(job_id)
-
-        return "job_id" in status_result, status_result
+        result_tool = mcp._tool_manager._tools["get_job_result"]
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            status_result = status_tool.fn(job_id)
+            if status_result.get("status") in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(1)
+        if status_result.get("status") != "completed":
+            return False, status_result
+        final_result = result_tool.fn(job_id)
+        return final_result.get("status") == "success", final_result
 
     except Exception as e:
         return False, str(e)
@@ -133,7 +144,18 @@ def test_submit_utr3_generation():
         job_id = result["job_id"]
         print(f"  Submitted UTR3 job with ID: {job_id}")
 
-        return True, {"job_id": job_id}
+        status_tool = mcp._tool_manager._tools["get_job_status"]
+        result_tool = mcp._tool_manager._tools["get_job_result"]
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            status_result = status_tool.fn(job_id)
+            if status_result.get("status") in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(1)
+        if status_result.get("status") != "completed":
+            return False, status_result
+        final_result = result_tool.fn(job_id)
+        return final_result.get("status") == "success", final_result
 
     except Exception as e:
         return False, str(e)
@@ -180,12 +202,17 @@ def test_cancel_job():
 
         print(f"  Cancel result: {cancel_result}")
 
+        if cancel_result.get("status") != "success":
+            return False, f"Cancel failed: {cancel_result}"
+
         # Check status after cancellation
         status_tool = mcp._tool_manager._tools["get_job_status"]
         status_result = status_tool.fn(job_id)
 
         print(f"  Status after cancel: {status_result.get('status', 'unknown')}")
 
+        if status_result.get("status") != "cancelled":
+            return False, f"Unexpected post-cancel status: {status_result}"
         return True, cancel_result
 
     except Exception as e:

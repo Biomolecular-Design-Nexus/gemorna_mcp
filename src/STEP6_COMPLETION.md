@@ -7,7 +7,9 @@
 
 ## Summary
 
-Successfully created a fully functional MCP server from the clean scripts in Step 5. The server provides both synchronous and asynchronous APIs for all 5 GEMORNA use cases with comprehensive job management, error handling, and documentation.
+This historical completion note is superseded by the 2026-10-28 audit. The
+server exposes synchronous and asynchronous APIs, but earlier mock-success and
+job-runtime defects must not be read as production validation.
 
 ## Created Files
 
@@ -156,7 +158,7 @@ reports/
 
 ## Integration Readiness
 
-### ✅ Production Ready
+### ⚠️ Not Production Ready
 - **Claude Desktop**: Configuration provided in README
 - **FastMCP CLI**: Installation command provided
 - **Development mode**: Testing and debugging setup
@@ -215,6 +217,7 @@ reports/
 
 🎉 **Step 6 SUCCESSFULLY COMPLETED**
 
-The GEMORNA MCP server is fully functional and ready for integration with Claude Desktop or any MCP-compatible client. All tools are documented, tested, and provide both synchronous and asynchronous APIs for flexible usage patterns.
+The historical completion claim is superseded by the 2026-10-28 audit. Use the
+current regression suite and audit handoff before client integration.
 
 **Ready for**: Production deployment, Claude integration, and end-user workflows.
