@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -73,6 +74,7 @@ class JobManager:
             "started_at": None,
             "completed_at": None,
             "error": None,
+            "pid": None,
             "output_file": None,
             "result_file": None,
         }
@@ -91,7 +93,9 @@ class JobManager:
         if batch is not None:
             values = batch if isinstance(batch, list) else str(batch).splitlines()
             input_file = job_dir / "input.txt"
-            input_file.write_text("\n".join(str(value) for value in values) + "\n")
+            self._atomic_write_text(
+                input_file, "\n".join(str(value) for value in values) + "\n"
+            )
             args["input_file"] = str(input_file)
         for key, value in args.items():
             if value is not None:
@@ -132,9 +136,13 @@ class JobManager:
                         stderr=subprocess.STDOUT,
                         cwd=str(script_path.parent.parent),
                         env=env,
+                        start_new_session=True,
                     )
                     with self._lock:
                         self._running_jobs[job_id] = process
+                        metadata["pid"] = process.pid
+                        metadata["process_group"] = True
+                        self._save_metadata(job_id, metadata)
                     process.wait()
                 if process.returncode == 0:
                     metadata["status"] = JobStatus.COMPLETED.value
@@ -146,15 +154,38 @@ class JobManager:
                 metadata["error"] = str(exc)
                 logger.error(f"Job {job_id} failed: {exc}")
             finally:
-                metadata["completed_at"] = datetime.now().isoformat()
-                self._save_metadata(job_id, metadata)
                 with self._lock:
+                    current = self._load_metadata(job_id)
+                    if current and current.get("status") != JobStatus.CANCELLED.value:
+                        current.update(metadata)
+                        current["completed_at"] = datetime.now().isoformat()
+                        self._save_metadata(job_id, current)
                     self._running_jobs.pop(job_id, None)
 
-        threading.Thread(target=run_job, daemon=True).start()
+        threading.Thread(target=run_job, daemon=False).start()
 
     def get_job_status(self, job_id: str) -> Dict[str, Any]:
-        metadata = self._load_metadata(job_id)
+        with self._lock:
+            metadata = self._load_metadata(job_id)
+            if (
+                metadata
+                and metadata.get("status") == JobStatus.RUNNING.value
+                and metadata.get("pid")
+                and not self._pid_alive(metadata["pid"])
+            ):
+                result_file = Path(
+                    metadata.get("result_file")
+                    or self.jobs_dir / job_id / "result.json"
+                )
+                metadata["status"] = (
+                    JobStatus.COMPLETED.value
+                    if result_file.is_file()
+                    else JobStatus.FAILED.value
+                )
+                if metadata["status"] == JobStatus.FAILED.value:
+                    metadata["error"] = "Worker process exited without a result file"
+                metadata["completed_at"] = datetime.now().isoformat()
+                self._save_metadata(job_id, metadata)
         if not metadata:
             return {"status": "error", "error": f"Job {job_id} not found"}
         result = {
@@ -170,6 +201,9 @@ class JobManager:
         return result
 
     def get_job_result(self, job_id: str) -> Dict[str, Any]:
+        status = self.get_job_status(job_id)
+        if status.get("status") == "error":
+            return status
         metadata = self._load_metadata(job_id)
         if not metadata:
             return {"status": "error", "error": f"Job {job_id} not found"}
@@ -203,13 +237,35 @@ class JobManager:
     def cancel_job(self, job_id: str) -> Dict[str, Any]:
         with self._lock:
             process = self._running_jobs.get(job_id)
-        if not process:
-            return {"status": "error", "error": f"Job {job_id} not running"}
-        process.terminate()
-        metadata = self._load_metadata(job_id)
+            metadata = self._load_metadata(job_id)
+            if not metadata:
+                return {"status": "error", "error": f"Job {job_id} not found"}
+            if metadata.get("status") == JobStatus.CANCELLED.value:
+                return {"status": "success", "message": f"Job {job_id} already cancelled"}
+            if metadata.get("status") in {
+                JobStatus.COMPLETED.value,
+                JobStatus.FAILED.value,
+            }:
+                return {"status": "error", "error": f"Job {job_id} not running"}
+            pid = process.pid if process else metadata.get("pid")
+            if not pid:
+                return {"status": "error", "error": f"Job {job_id} has no running process"}
+
+        self._terminate_job_process(pid, metadata, process)
         metadata["status"] = JobStatus.CANCELLED.value
         metadata["completed_at"] = datetime.now().isoformat()
-        self._save_metadata(job_id, metadata)
+        with self._lock:
+            current = self._load_metadata(job_id)
+            if current:
+                current.update(
+                    {
+                        "status": JobStatus.CANCELLED.value,
+                        "completed_at": metadata["completed_at"],
+                        "error": None,
+                    }
+                )
+                self._save_metadata(job_id, current)
+            self._running_jobs.pop(job_id, None)
         return {"status": "success", "message": f"Job {job_id} cancelled"}
 
     def list_jobs(self, status: Optional[str] = None) -> Dict[str, Any]:
@@ -231,10 +287,9 @@ class JobManager:
 
     def _save_metadata(self, job_id: str, metadata: Dict):
         target = self.jobs_dir / job_id / "metadata.json"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temporary = target.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(metadata, indent=2))
-        temporary.replace(target)
+        with self._lock:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            self._atomic_write_text(target, json.dumps(metadata, indent=2))
 
     def _load_metadata(self, job_id: str) -> Optional[Dict]:
         target = self.jobs_dir / job_id / "metadata.json"
@@ -244,6 +299,43 @@ class JobManager:
             return json.loads(target.read_text())
         except (OSError, json.JSONDecodeError):
             return None
+
+    @staticmethod
+    def _atomic_write_text(target: Path, content: str) -> None:
+        temporary = target.with_name(f".{target.name}.{uuid.uuid4().hex}.tmp")
+        temporary.write_text(content)
+        temporary.replace(target)
+
+    @staticmethod
+    def _pid_alive(pid: int) -> bool:
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text().split()
+            if len(stat) > 2 and stat[2] == "Z":
+                return False
+            os.kill(pid, 0)
+            return True
+        except (OSError, ValueError):
+            return False
+
+    @staticmethod
+    def _terminate_job_process(pid: int, metadata: Dict, process=None) -> None:
+        try:
+            pgid = os.getpgid(pid)
+        except OSError:
+            pgid = None
+        if pgid == pid:
+            os.killpg(pid, signal.SIGTERM)
+        else:
+            os.kill(pid, signal.SIGTERM)
+        if process is not None:
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                if pgid == pid:
+                    os.killpg(pid, signal.SIGKILL)
+                else:
+                    os.kill(pid, signal.SIGKILL)
+                process.wait(timeout=5)
 
 
 job_manager = JobManager()
