@@ -155,7 +155,7 @@ reports/
 - **Throughput**: 20-40 sequences per minute
 - **Scaling**: Linear with sequence count
 - **Memory**: 50MB base + 10MB per sequence
-- **Concurrency**: Resource-bounded asynchronous jobs; no unlimited runner
+- **Concurrency**: Resource-bounded asynchronous jobs; no unbounded runner
 
 ## Integration Readiness
 

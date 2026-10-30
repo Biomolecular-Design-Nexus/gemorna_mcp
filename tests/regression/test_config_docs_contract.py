@@ -63,7 +63,7 @@ def test_master_config_reflects_verified_storage_and_readiness():
 
 def test_historical_step6_note_does_not_claim_unbounded_or_mock_success():
     text = (PROJECT_ROOT / "src" / "STEP6_COMPLETION.md").read_text()
-    assert "Unlimited parallel" not in text
+    assert "unlimited" not in text.lower()
     assert "Fallback to mock functionality" not in text
     assert "allow_mock=True" in text
     assert "not a production-readiness claim" in text
