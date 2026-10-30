@@ -3,7 +3,7 @@
 ## ✅ Successfully Completed
 
 **Date**: 2025-12-25
-**Status**: ✅ **COMPLETE - MCP Server Ready for Production**
+**Status**: Historical completion note; superseded by the 2026-10-28 audit
 
 ## Summary
 
@@ -74,12 +74,13 @@ reports/
 - **Status tracking**: Pending → Running → Completed/Failed/Cancelled
 - **Persistent storage**: Job metadata and results survive server restarts
 - **Log management**: Complete execution logs for debugging
-- **Concurrent jobs**: Unlimited parallel job execution
+- **Concurrent jobs**: Resource-bounded parallel execution with durable cancellation
 
 #### Error Handling
 - **Structured responses**: Consistent error format across all tools
 - **Input validation**: Sequence validation with clear error messages
-- **Graceful degradation**: Fallback to mock functionality when models unavailable
+- **Explicit model failure**: Model-unavailable errors are returned unless
+  mock output is explicitly enabled with `allow_mock=True`
 - **Device fallback**: Automatic CPU fallback when GPU unavailable
 
 ## API Design Analysis Results
@@ -154,11 +155,11 @@ reports/
 - **Throughput**: 20-40 sequences per minute
 - **Scaling**: Linear with sequence count
 - **Memory**: 50MB base + 10MB per sequence
-- **Concurrency**: Unlimited parallel jobs
+- **Concurrency**: Resource-bounded asynchronous jobs; no unlimited runner
 
 ## Integration Readiness
 
-### ⚠️ Not Production Ready
+### Client Integration Status
 - **Claude Desktop**: Configuration provided in README
 - **FastMCP CLI**: Installation command provided
 - **Development mode**: Testing and debugging setup
@@ -215,9 +216,10 @@ reports/
 
 ## Final Status
 
-🎉 **Step 6 SUCCESSFULLY COMPLETED**
+**Historical Step 6 archive**
 
 The historical completion claim is superseded by the 2026-10-28 audit. Use the
 current regression suite and audit handoff before client integration.
 
-**Ready for**: Production deployment, Claude integration, and end-user workflows.
+**Validated for**: Local research use and isolated Claude Code/Gemini CLI
+integration after the audit handoff. This is not a production-readiness claim.

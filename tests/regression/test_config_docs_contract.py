@@ -49,3 +49,21 @@ def test_primary_docs_use_verified_paths_and_upstream():
     assert "RainaBio/GEMORNA" in readme
     assert "repo/GEMORNA/" not in clean
     assert "output_dir" not in (PROJECT_ROOT / "src" / "reports" / "step6_mcp_tools.md").read_text()
+
+
+def test_master_config_reflects_verified_storage_and_readiness():
+    config = json.loads((PROJECT_ROOT / "configs" / "master_config.json").read_text())
+    output_directory = Path(config["global_settings"]["output_directory"])
+    assert output_directory.is_absolute()
+    assert output_directory.resolve().is_relative_to(Path("/data1024"))
+    assert config["_status"]["verification_pending"] is False
+    assert config["_status"]["mcp_ready"] is True
+    assert config["_status"]["host_cli_validation"] == "claude:PASS; gemini:PASS"
+
+
+def test_historical_step6_note_does_not_claim_unbounded_or_mock_success():
+    text = (PROJECT_ROOT / "src" / "STEP6_COMPLETION.md").read_text()
+    assert "Unlimited parallel" not in text
+    assert "Fallback to mock functionality" not in text
+    assert "allow_mock=True" in text
+    assert "not a production-readiness claim" in text

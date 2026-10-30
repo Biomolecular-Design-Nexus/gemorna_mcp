@@ -81,7 +81,7 @@
       ]
     },
     "shared_library": "scripts/lib/",
-    "output_directory": "results/"
+    "output_directory": "/data1024/macromnex/evidence/gemorna_mcp/artifacts/outputs"
   },
 
   "mcp_integration": {
@@ -112,7 +112,9 @@
     "extraction_completed": true,
     "scripts_created": 5,
     "configs_created": 5,
-    "verification_pending": true,
-    "mcp_ready": false
+    "verification_pending": false,
+    "mcp_ready": true,
+    "host_cli_validation": "claude:PASS; gemini:PASS",
+    "external_license_review": "BLOCKED"
   }
 }
