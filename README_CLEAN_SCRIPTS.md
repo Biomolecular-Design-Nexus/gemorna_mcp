@@ -64,7 +64,7 @@ python scripts/utr5_generation.py --utr_length medium --num_variants 3 --output_
 ```
 
 **Features**:
-- Length categories: short (~25nt), medium (~50nt), long (~100nt)
+- Length categories: short (~25nt), medium (~50nt), long (~75nt)
 - Multiple sequence variants
 - Ribosome binding site optimization
 
@@ -140,32 +140,30 @@ See `configs/master_config.json` for complete configuration documentation.
 - `torch` - PyTorch for model loading and GPU support
 - `pathlib`, `json`, `argparse` - Built-in Python modules
 
-### Optional Dependencies (with graceful fallback)
+### Required Runtime Assets
 - GEMORNA repository and model checkpoints
 - Vocabulary files (pickle format)
 - Platform-specific compiled modules
 
 ### Missing Dependency Behavior
-Scripts handle missing dependencies gracefully:
-- **Missing model checkpoints**: Uses mock generation/prediction
-- **Missing vocabularies**: Uses simplified tokenization
-- **Missing platform modules**: Continues with reduced functionality
+Scripts fail with an explicit error:
+- **Missing model checkpoints**: Real inference is unavailable; mock requires explicit `allow_mock=True`
+- **Missing vocabularies**: The upstream command fails and the error is reported
+- **Missing platform modules**: The upstream command fails and the error is reported
 - **Missing GPU**: Falls back to CPU processing
 
 ## Installation & Setup
 
-1. **Basic Setup** (for testing/demo):
+1. **Model Contract Check**:
    ```bash
-   # Scripts work standalone with mock functionality
-   python scripts/cds_generation.py --protein_seq MVSKGEEL
+   GEMORNA_UPSTREAM_DIR=/data1024/macromnex/evidence/gemorna_mcp/artifacts/upstream/RainaBio-GEMORNA \
+   GEMORNA_MODEL_DIR=/data1024/macromnex/evidence/gemorna_mcp/artifacts/models \
+   bash quick_setup.sh --check
    ```
 
-2. **Full Setup** (for production use):
+2. **Verified Setup** (local research use):
    ```bash
-   # Ensure GEMORNA repository is available at repo/GEMORNA/
-   # Ensure model checkpoints are in checkpoints/
-   # Ensure vocabulary files are in vocab/
-   python scripts/cds_generation.py --protein_seq MVSKGEEL
+   bash quick_setup.sh
    ```
 
 ## MCP Integration Ready
@@ -203,7 +201,7 @@ def run_function_name(
 
 ## Performance
 
-All scripts tested and verified:
+Historical timing estimates (not acceptance evidence):
 - **CDS Generation**: ~2.5s per sequence
 - **5' UTR Generation**: ~1.8s per sequence
 - **3' UTR Generation**: ~1.9s per sequence
@@ -233,7 +231,7 @@ python scripts/utr3_prediction.py --sequence TGTCCCCGGGTCTTCC --output_file test
 These scripts are ready for:
 1. **MCP Tool Wrapping**: Each script can be wrapped as an MCP tool
 2. **API Integration**: Functions can be imported and used in larger systems
-3. **Production Use**: With full GEMORNA setup, scripts provide full functionality
+3. **Research Use**: After verified-asset setup, scripts invoke the upstream model
 4. **Extension**: Easy to extend with additional features or output formats
 
 ## Support

@@ -1,6 +1,9 @@
 # GEMORNA Examples
 
-This directory contains example scripts and data for testing the GEMORNA MCP tools.
+This directory contains legacy upstream-derived example scripts and data. Use
+the supported entry points under `scripts/` and the MCP server for current
+behavior; the legacy scripts still retain historical placeholders and old path
+assumptions.
 
 ## Use Case Scripts
 
@@ -19,7 +22,9 @@ This directory contains example scripts and data for testing the GEMORNA MCP too
 - `sample_5utr_sequences.txt` - Sample 5' UTR sequences for prediction
 - `sample_3utr_sequences.txt` - Sample 3' UTR sequences for prediction
 
-### Model Files (`models/` directory)
+### Verified Model Files
+The verified runtime expects models under
+`/data1024/macromnex/evidence/gemorna_mcp/artifacts/models/`:
 - `gemorna_cds.pt` - Pre-trained model for CDS generation
 - `gemorna_5utr.pt` - Pre-trained model for 5' UTR generation
 - `gemorna_3utr.pt` - Pre-trained model for 3' UTR generation
@@ -30,11 +35,11 @@ This directory contains example scripts and data for testing the GEMORNA MCP too
 
 ## Running Examples
 
-Before running examples, make sure the conda environment is activated:
+Before running examples, activate the verified runtime:
 
 ```bash
-# Activate the environment
-mamba activate ./env
+# Activate the isolated runtime
+source /data1024/macromnex/runtime/gemorna_mcp/venv/bin/activate
 
 # Run examples
 python examples/use_case_1_cds_generation.py --protein_seq MVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKQHDFFKSAMPEGYVQERTIF

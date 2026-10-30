@@ -5,8 +5,8 @@ MCP server providing GEMORNA tools for mRNA sequence generation and property pre
 ## Installation
 
 ```bash
-# Activate environment (prefer mamba over conda)
-mamba activate ./env  # or: conda activate ./env
+# Activate the isolated runtime
+source /data1024/macromnex/runtime/gemorna_mcp/venv/bin/activate
 
 # Install dependencies
 pip install fastmcp loguru
@@ -143,8 +143,8 @@ All tools return structured error responses:
 
 Common scenarios:
 - Invalid sequences: Clear validation messages
-- Missing models: Graceful fallback to mock functionality
-- Device unavailable: Automatic fallback to CPU
+- Missing models: Explicit `model unavailable` error unless mock is requested
+- Device unavailable: Error; device selection must be valid
 - File not found: Helpful error messages with suggestions
 
 ## Performance
@@ -155,20 +155,20 @@ Common scenarios:
 - **Memory usage**: ~50MB base + 10MB per sequence
 
 ### Scaling
-- **Concurrent jobs**: Unlimited (managed by job queue)
+- **Concurrent jobs**: Resource-bound; no durable unbounded job queue
 - **Large batches**: Linear scaling with sequence count
-- **GPU acceleration**: Automatic when available
+- **GPU acceleration**: Requires the exclusive scheduler and a CUDA-capable device
 
 ## Development
 
 ### Running Tests
 ```bash
 # Test server functionality
-python test_server.py
+PYTHONPATH=src /data1024/macromnex/runtime/gemorna_mcp/venv/bin/python src/test_server.py
 
 # Test individual components
-python -c "from server import mcp; print('✅ Server ready')"
-python -c "from jobs.manager import job_manager; print('✅ Job manager ready')"
+PYTHONPATH=src /data1024/macromnex/runtime/gemorna_mcp/venv/bin/python -c "from server import mcp; print('Server ready')"
+PYTHONPATH=src /data1024/macromnex/runtime/gemorna_mcp/venv/bin/python -c "from jobs.manager import job_manager; print('Job manager ready')"
 ```
 
 ### Project Structure
@@ -222,7 +222,7 @@ python -c "from src.server import mcp; print('✅ Server imports')"
 python -c "from src.jobs.manager import job_manager; print(job_manager.list_jobs())"
 
 # Check logs directory
-ls -la jobs/*/job.log
+ls -la /data1024/macromnex/evidence/gemorna_mcp/jobs/*/job.log
 ```
 
 ### Performance Issues
@@ -232,7 +232,7 @@ ls -la jobs/*/job.log
 
 ## Support
 
-- **Documentation**: See `reports/step6_mcp_tools.md` for detailed tool documentation
+- **Documentation**: See `src/reports/step6_mcp_tools.md` for detailed tool documentation
 - **Examples**: All tools include usage examples in docstrings
 - **Testing**: Use provided test scripts to verify functionality
 - **Configuration**: Modify `configs/master_config.json` for customization

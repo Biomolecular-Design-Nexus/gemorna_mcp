@@ -146,7 +146,7 @@ python scripts/utr3_generation.py \
 ```
 
 **Parameters:**
-- `--utr_length, -l`: Length category - "short" (45nt), "medium" (75nt), "long" (105nt) (default: medium)
+- `--utr_length, -l`: Length category - "short" (35nt), "medium" (75nt), "long" (120nt) (default: medium)
 - `--num_variants, -n`: Number of sequence variants to generate (default: 1)
 - `--output_file, -o`: Output FASTA file path (optional)
 - `--device, -d`: Computing device (default: auto)
@@ -332,11 +332,11 @@ These tools return a job_id for tracking (batch processing):
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
-| `submit_cds_generation` | Batch CDS generation | `protein_sequences`, `job_name`, `output_dir` |
-| `submit_utr5_generation` | Batch 5' UTR generation | `utr_length`, `num_variants`, `job_name` |
-| `submit_utr3_generation` | Batch 3' UTR generation | `utr_length`, `num_variants`, `job_name` |
-| `submit_utr5_prediction` | Batch 5' UTR prediction | `sequences`, `job_name`, `output_dir` |
-| `submit_utr3_prediction` | Batch 3' UTR prediction | `sequences`, `job_name`, `output_dir` |
+| `submit_cds_generation` | Batch CDS generation | `protein_sequences` or `input_file`, `device`, `job_name` |
+| `submit_utr5_generation` | Batch 5' UTR generation | `utr_length`, `num_variants`, `device`, `job_name` |
+| `submit_utr3_generation` | Batch 3' UTR generation | `utr_length`, `num_variants`, `device`, `job_name` |
+| `submit_utr5_prediction` | Batch 5' UTR prediction | `sequences` or `input_file`, `device`, `job_name` |
+| `submit_utr3_prediction` | Batch 3' UTR prediction | `sequences` or `input_file`, `device`, `job_name` |
 
 ### Job Management Tools
 
@@ -568,8 +568,8 @@ The `examples/data/` directory contains sample data for testing:
 | File | Description | Use With |
 |------|-------------|----------|
 | `sample_protein_sequences.txt` | 3 protein sequences for CDS generation | `generate_cds_sequence` |
-| `sample_5utr_sequences.txt` | 5 sequences for 5' UTR analysis | `predict_utr5_properties` |
-| `sample_3utr_sequences.txt` | 5 sequences for 3' UTR analysis | `predict_utr3_properties` |
+| `sample_5utr_sequences.txt` | 6 sequences for 5' UTR analysis | `predict_utr5_properties` |
+| `sample_3utr_sequences.txt` | 6 sequences for 3' UTR analysis | `predict_utr3_properties` |
 
 ---
 
@@ -607,11 +607,11 @@ The `configs/` directory contains configuration templates:
 
 **Problem:** Environment not found
 ```bash
-# Recreate environment
-mamba env create -f repo/GEMORNA/environment.yaml -p ./env
-eval "$(mamba shell hook --shell bash)"
-mamba activate ./env
-pip install fastmcp loguru --ignore-installed
+# Validate verified assets, then recreate the isolated runtime
+GEMORNA_UPSTREAM_DIR=/data1024/macromnex/evidence/gemorna_mcp/artifacts/upstream/RainaBio-GEMORNA \
+GEMORNA_MODEL_DIR=/data1024/macromnex/evidence/gemorna_mcp/artifacts/models \
+bash quick_setup.sh --check
+bash quick_setup.sh
 ```
 
 **Problem:** Import errors
@@ -632,7 +632,7 @@ claude mcp list
 
 # Re-add if needed
 claude mcp remove GEMORNA
-claude mcp add GEMORNA -- $(pwd)/env/bin/python $(pwd)/src/server.py
+claude mcp add GEMORNA -- /data1024/macromnex/runtime/gemorna_mcp/venv/bin/python $(pwd)/src/server.py
 ```
 
 **Problem:** Tools not working
@@ -649,13 +649,13 @@ print('Available tools:', len(mcp._tool_manager._tools))
 **Problem:** Model files not found
 ```bash
 # Check required model files
-ls -la repo/GEMORNA/checkpoints/
-ls -la repo/GEMORNA/vocab/
+ls -la /data1024/macromnex/evidence/gemorna_mcp/artifacts/models/
+ls -la /data1024/macromnex/evidence/gemorna_mcp/artifacts/upstream/RainaBio-GEMORNA/vocab/
 
 # Verify models exist
 python -c "
 import torch
-model = torch.load('repo/GEMORNA/checkpoints/gemorna_cds.pt', map_location='cpu')
+model = torch.load('/data1024/macromnex/evidence/gemorna_mcp/artifacts/models/gemorna_cds.pt', map_location='cpu')
 print('✅ CDS model loaded successfully')
 "
 ```
@@ -665,7 +665,7 @@ print('✅ CDS model loaded successfully')
 **Problem:** Job stuck in pending
 ```bash
 # Check job directory
-ls -la jobs/
+ls -la /data1024/macromnex/evidence/gemorna_mcp/jobs/
 
 # View job log
 cat jobs/<job_id>/job.log
@@ -741,7 +741,8 @@ This project is based on the GEMORNA framework. Please refer to the original rep
 
 ## Credits
 
-Based on [GEMORNA](https://github.com/Kuanhao-Liu/GEMORNA) - Generative mRNA Optimization using Neural Architecture
+Based on [GEMORNA](https://github.com/RainaBio/GEMORNA) - Generative mRNA Optimization using Neural Architecture.
+The upstream license permits non-commercial research use only.
 
 ---
 

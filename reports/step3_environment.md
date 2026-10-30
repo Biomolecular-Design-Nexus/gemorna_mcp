@@ -1,3 +1,8 @@
+> **HISTORICAL — SUPERSEDED (2026-10-30).**
+> This document records an earlier build state and is retained for traceability.
+> Current acceptance evidence is in `tests/regression/`; current installation,
+> paths, schemas, and limitations are documented in `README.md`.
+
 # Step 3 Environment Setup Report
 
 ## Python Version Detection

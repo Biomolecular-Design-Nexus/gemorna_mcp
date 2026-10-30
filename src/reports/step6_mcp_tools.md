@@ -1,5 +1,9 @@
 # Step 6: MCP Tools Documentation
 
+> **Historical design note.** For current schemas, use the live MCP tool list
+> or `README.md`; later fixes removed the obsolete output-directory parameter
+> and changed batch/file input.
+
 ## Server Information
 - **Server Name**: GEMORNA
 - **Version**: 1.0.0
@@ -179,9 +183,8 @@ Use predict_utr3_properties with sequence "TGTCCCCGGGTCTTCCGGTCCCCAAAGGGGT"
 **Parameters:**
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| protein_sequences | List[str] | Yes* | - | List of protein sequence strings |
+| protein_sequences | List[str] | No* | None | List of protein sequence strings |
 | input_file | str | No | None | Path to file with protein sequences |
-| output_dir | str | No | None | Directory to save all outputs |
 | device | str | No | "auto" | Computing device |
 | job_name | str | No | auto | Custom job name for tracking |
 
@@ -204,7 +207,6 @@ Use submit_cds_generation with protein_sequences ["MVSKGEEL", "MALWMRLL"] and jo
 |------|------|----------|---------|-------------|
 | utr_length | str | No | "medium" | Length category ("short", "medium", "long") |
 | num_variants | int | No | 10 | Number of sequence variants to generate |
-| output_dir | str | No | None | Directory to save outputs |
 | device | str | No | "auto" | Computing device |
 | job_name | str | No | auto | Custom job name |
 
@@ -225,7 +227,6 @@ Use submit_utr5_generation with utr_length "long" and num_variants 50
 |------|------|----------|---------|-------------|
 | utr_length | str | No | "medium" | Length category ("short", "medium", "long") |
 | num_variants | int | No | 10 | Number of sequence variants to generate |
-| output_dir | str | No | None | Directory to save outputs |
 | device | str | No | "auto" | Computing device |
 | job_name | str | No | auto | Custom job name |
 
@@ -244,9 +245,8 @@ Use submit_utr3_generation with utr_length "short" and num_variants 20
 **Parameters:**
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| sequences | List[str] | Yes* | - | List of 5' UTR sequence strings |
+| sequences | List[str] | No* | None | List of 5' UTR sequence strings |
 | input_file | str | No | None | Path to file with UTR sequences |
-| output_dir | str | No | None | Directory to save outputs |
 | device | str | No | "auto" | Computing device |
 | job_name | str | No | auto | Custom job name |
 
@@ -267,9 +267,8 @@ Use submit_utr5_prediction with sequences ["TACGTTTTGACCTTC", "GGGAAACCCUUU"]
 **Parameters:**
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| sequences | List[str] | Yes* | - | List of 3' UTR sequence strings |
+| sequences | List[str] | No* | None | List of 3' UTR sequence strings |
 | input_file | str | No | None | Path to file with UTR sequences |
-| output_dir | str | No | None | Directory to save outputs |
 | device | str | No | "auto" | Computing device |
 | job_name | str | No | auto | Custom job name |
 
@@ -389,7 +388,7 @@ Common error types:
 ### Batch Processing
 - **Throughput**: ~20-40 sequences/minute (depending on operation)
 - **Scaling**: Linear with sequence count
-- **Concurrent jobs**: Unlimited (managed by job queue)
+- **Concurrent jobs**: Resource-bound; no durable unbounded queue
 
 ## Testing and Validation
 
