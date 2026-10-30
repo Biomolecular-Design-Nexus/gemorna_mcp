@@ -40,6 +40,7 @@ def test_batch_sequences_are_written_to_supported_input_file(tmp_path):
         args={"protein_sequences": ["MVSKGEEL", "MALWMRLL"], "device": "cpu"},
         job_name="batch",
     )
+    wait_terminal(manager, job["job_id"], timeout=10)
     metadata = manager._load_metadata(job["job_id"])
     command = manager._build_command(metadata, manager.jobs_dir / job["job_id"])
     assert "--protein_sequences" not in command
