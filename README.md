@@ -509,9 +509,9 @@ python scripts/utr3_prediction.py \
 
 # Validate final sequences
 python -c "
-from scripts.lib.utils import validate_sequence
-print(validate_sequence('MVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLK', 'protein'))
-print(validate_sequence('TACGTTTTGACCTTCGTTCATTTTG', 'rna'))
+from scripts.lib.utils import validate_nucleotide_sequence, validate_protein_sequence
+print(validate_protein_sequence('MVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLK'))
+print(validate_nucleotide_sequence('TACGTTTTGACCTTCGTTCATTTTG'))
 "
 ```
 
