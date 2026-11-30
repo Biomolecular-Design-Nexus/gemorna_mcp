@@ -38,11 +38,18 @@ COPY --chmod=a+rX examples/ ./examples/
 RUN mkdir -p /app/jobs /app/results /app/tmp /app/output \
     && chmod a+rwx /app/jobs /app/results /app/tmp /app/output
 
+# scripts/lib/gemorna_adapter.py requires GEMORNA_OUTPUT_ROOT under /data1024 (not configurable)
+RUN mkdir -p /data1024/macromnex/outputs && chmod a+rwx /data1024/macromnex/outputs
+
 ENV HOME=/tmp \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/tmp/matplotlib \
     NUMBA_CACHE_DIR=/tmp/numba_cache \
     TORCHINDUCTOR_CACHE_DIR=/tmp/torch_cache \
+    GEMORNA_DATA_ROOT=/app/jobs \
+    GEMORNA_UPSTREAM_DIR=/app/repo/GEMORNA \
+    GEMORNA_MODEL_DIR=/app/repo/GEMORNA/checkpoints \
+    GEMORNA_OUTPUT_ROOT=/data1024/macromnex/outputs \
     PATH=/app/env/bin:$PATH
 ENTRYPOINT []
 CMD ["/app/env/bin/python", "src/server.py"]
