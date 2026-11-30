@@ -2,6 +2,26 @@
 
 > Generative mRNA Optimization using Neural Architecture for therapeutic mRNA sequence design
 
+## Quick Start with Docker
+
+### Approach 1: Pull Pre-built Image from GitHub
+```bash
+docker pull ghcr.io/macromnex/gemorna_mcp:latest
+claude mcp add gemorna -- docker run -i --rm --user `id -u`:`id -g` -v `pwd`:`pwd` ghcr.io/macromnex/gemorna_mcp:latest
+```
+
+### Approach 2: Build Docker Image Locally
+```bash
+git clone https://github.com/MacromNex/gemorna_mcp.git
+cd gemorna_mcp
+docker build -t gemorna_mcp:latest .
+claude mcp add gemorna -- docker run -i --rm --user `id -u`:`id -g` -v `pwd`:`pwd` gemorna_mcp:latest
+```
+
+**Note:** Run from your project directory; `` `pwd` `` is mounted so the server can read your inputs and write outputs.
+Use absolute paths under that directory for input and output files.
+CPU-only image. The GEMORNA checkpoints (Git LFS, pinned commit) are baked into the image. Note: the current scripts return placeholder sequences/predictions rather than running the GEMORNA networks (see reports/docker_build.json).
+
 ## Table of Contents
 - [Overview](#overview)
 - [Installation](#installation)

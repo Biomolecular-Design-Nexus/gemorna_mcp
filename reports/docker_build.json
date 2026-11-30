@@ -1,0 +1,35 @@
+{
+  "mcp_name": "gemorna_mcp",
+  "image": "gemorna_mcp:latest",
+  "image_size": "2.68GB",
+  "gpu": false,
+  "docker_args": [],
+  "docker_volumes": [],
+  "weights_baked": [
+    "repo/GEMORNA/checkpoints/{gemorna_cds,gemorna_5utr,gemorna_3utr,5utr,3utr}.pt (Git LFS @ 3bba88e, sha256-verified)",
+    "repo/GEMORNA/vocab/*.pkl (in git)"
+  ],
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 17,
+    "sync_call": {
+      "tool": "generate_cds_sequence",
+      "result": "pass",
+      "evidence": "{\"protein_sequence\": \"MKTAYIAKQRQISFVKSHFSRQ\", \"generated_cds\": \"ATGGTATCCAAGGGTGAGGAACTG...\" (hardcoded GFP placeholder, not model output)"
+    },
+    "async_job": {
+      "tool": "submit_utr5_generation",
+      "result": "pass"
+    }
+  },
+  "known_issues": [
+    "All five scripts are stubs: they never load or run the GEMORNA networks. scripts/cds_generation.py:216 returns a hardcoded GFP CDS for any protein; scripts/utr5_generation.py:176 / utr3_generation.py use generate_mock_*; scripts/utr5_prediction.py:196 and utr3_prediction.py:223 call mock_model_prediction. Output is placeholder regardless of Docker.",
+    "scripts/lib/utils.py:171 platform-module import fails in-server: \"No module named 'utils.utils_utr'; 'utils' is not a package\" (src/utils.py shadows repo src/utils/); repo/GEMORNA/src/shared/libg2m.so is a macOS arm64 binary.",
+    "submit_utr5_prediction / submit_utr3_prediction pass '--sequences' (src/server.py:491) which the scripts do not accept -> job exits with code 2 (argparse).",
+    "predict_utr5_properties rejects DNA input like the README example 'TACGTTTTGACCTTCGTTCATTTTG' with 'Invalid RNA sequence'.",
+    "Scripts print to stdout from inside the server process (non-JSON stdout lines).",
+    "CPU-only torch 2.2.0 because no tool runs the network; switch to CUDA wheels if the scripts are ever wired to the real models.",
+    "get_job_result fails for completed generation jobs: 'Expecting value: line 1 column 1' (scripts write FASTA to the --output_file the manager names output.json, then manager parses it as JSON)."
+  ],
+  "status": "partial"
+}
